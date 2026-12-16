@@ -36,10 +36,10 @@ interface RideMeta {
 const RIDE_LIST: RideMeta[] = [
   {
     id: 'coaster',
-    name: 'Skyline Coaster POV',
-    shortName: 'Coaster',
+    name: 'Star Trails POV',
+    shortName: 'Star Trails',
     icon: 'roller_skating',
-    tagline: 'Front-seat twilight POV with banked curves & airtime drops.',
+    tagline: 'Front-seat twilight POV on Star Trails with banked curves & airtime drops.',
     primaryActionLabel: 'Turbo Boost (1.8×)',
     primaryActionActiveLabel: 'Normal Speed (1×)',
   },

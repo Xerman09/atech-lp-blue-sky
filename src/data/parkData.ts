@@ -39,14 +39,14 @@ export const EVENTS_IMAGE = '/images/events-pavilion.jpg';
 export const RIDES: RideItem[] = [
   {
     id: 'skyline-coaster',
-    name: 'Skyline Coaster',
+    name: 'Star Trails',
     category: 'thrill',
     badge: 'Thrill',
     badgeStyle: 'secondary',
     description:
-      "Crisp banked turns and breezy drops over the BYB Metro skyline—Bayambang's signature family coaster.",
+      "Crisp banked turns and breezy drops over the BYB Metro skyline—Bayambang's signature family steel coaster.",
     image: '/images/ride-coaster.jpg',
-    alt: 'Skyline Roller Coaster curving against blue sky',
+    alt: 'Star Trails Roller Coaster curving against blue sky',
     specs: {
       intensity: 'High Thrill · 72 km/h',
       highlight: 'Banked Twilight Loop',

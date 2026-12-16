@@ -38,7 +38,7 @@ export function Footer({ season }: FooterProps) {
               href="#coaster-experience"
               className="text-body-sm text-white/75 hover:text-white transition-colors"
             >
-              3D Skyline Coaster
+              3D Star Trails Coaster
             </a>
             <a
               href="#rides"
