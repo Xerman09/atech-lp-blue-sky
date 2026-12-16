@@ -1777,9 +1777,13 @@ export function RideExperienceModal({
         const a = (i / 12) * Math.PI * 2;
         const r = i % 2 === 0 ? 7.4 : 5.6;
 
-        // Brass vertical pole
+        // Brass vertical pole (offset slightly to the front-right on the rider's horse so it never blocks POV!)
         const pole = new THREE.Mesh(poleGeo, brassMat);
-        pole.position.set(Math.cos(a) * r, 3.3, Math.sin(a) * r);
+        if (i === 0) {
+          pole.position.set(Math.cos(a) * (r - 0.35), 3.3, Math.sin(a) * r + 0.45);
+        } else {
+          pole.position.set(Math.cos(a) * r, 3.3, Math.sin(a) * r);
+        }
         carouselGroup.add(pole);
 
         // Sculpted horse aligned tangentially along carousel rotation
@@ -1855,13 +1859,13 @@ export function RideExperienceModal({
 
         if (riderHorse) {
           carouselGroup.updateMatrixWorld(true);
-          // First-person rider POV on Horse #1 looking over the horse's head & brass pole!
-          horseEye.set(0, 1.25, -0.2);
+          // First-person rider POV seated cleanly above Horse #1 looking over the horse's head & neighboring riders!
+          horseEye.set(0.28, 1.52, -0.35);
           riderHorse.localToWorld(horseEye);
 
           horseLook.set(
-            lookOffsetRef.current.x * 12,
-            0.95 + lookOffsetRef.current.y * 5,
+            -1.2 + lookOffsetRef.current.x * 12,
+            1.15 + lookOffsetRef.current.y * 5,
             14
           );
           riderHorse.localToWorld(horseLook);
