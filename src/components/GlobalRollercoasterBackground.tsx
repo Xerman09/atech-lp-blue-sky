@@ -507,6 +507,7 @@ export function GlobalRollercoasterBackground({
       }
 
       parkWorld.ferrisWheel.rotation.z = elapsed * 0.14;
+      parkWorld.bybExpress.update(dt, 1.0);
       particles.rotation.y = elapsed * 0.015;
 
       if (seasonRef.current === 'christmas') {

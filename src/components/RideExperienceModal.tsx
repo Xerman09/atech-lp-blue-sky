@@ -10,7 +10,8 @@ export type ExperienceRideId =
   | 'drop-tower'
   | 'ferris-wheel'
   | 'space-bumpers'
-  | 'grand-carousel';
+  | 'grand-carousel'
+  | 'byb-express';
 
 interface RideExperienceModalProps {
   rideId: ExperienceRideId | null;
@@ -93,6 +94,15 @@ const RIDE_LIST: RideMeta[] = [
     tagline: 'Ride a galloping golden-bridled horse beneath our twinkling twilight canopy.',
     primaryActionLabel: 'Fast Gallop (2×)',
     primaryActionActiveLabel: 'Gentle Waltz (1×)',
+  },
+  {
+    id: 'byb-express',
+    name: 'BYB Express Train',
+    shortName: 'BYB Express',
+    icon: 'train',
+    tagline: 'Tour the entire Blue Sky & BYB Metro loop aboard our classic twilight locomotive.',
+    primaryActionLabel: 'Express Speed (2×)',
+    primaryActionActiveLabel: 'Scenic Cruise (1×)',
   },
 ];
 
@@ -632,6 +642,7 @@ export function RideExperienceModal({
         // Spin Ferris wheel & drift seasonal snow
         if (parkWorld) {
           parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+          parkWorld.bybExpress.update(dt, 1.0);
         }
         if (season === 'christmas') {
           const posAttr = pGeo.getAttribute('position') as THREE.BufferAttribute;
@@ -916,6 +927,7 @@ export function RideExperienceModal({
 
         if (parkWorld) {
           parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+          parkWorld.bybExpress.update(dt, 1.0);
         }
 
         if (elapsed - lastHudTick > 0.08) {
@@ -1246,6 +1258,7 @@ export function RideExperienceModal({
 
         if (parkWorld) {
           parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+          parkWorld.bybExpress.update(dt, 1.0);
         }
 
         if (elapsed - lastHudTick > 0.06) {
@@ -1877,6 +1890,7 @@ export function RideExperienceModal({
 
         if (parkWorld) {
           parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+          parkWorld.bybExpress.update(dt, 1.0);
         }
 
         if (elapsed - lastHudTick > 0.1) {
@@ -1889,6 +1903,60 @@ export function RideExperienceModal({
             val2: actionActiveRef.current ? 'GALLOP 2×' : 'WALTZ 1×',
             label3: 'Canopy',
             val3: 'TWILIGHT',
+          });
+        }
+      };
+    } else if (rideId === 'byb-express') {
+      // Ride aboard the BYB Express scenic locomotive looping around the entire Blue Sky park!
+      const stations = [
+        'ST. VINCENT VIEW',
+        'DINING ROW',
+        'ENTRANCE ARCH',
+        'SNOW WORLD',
+        'FERRIS WHEEL',
+        'EVENTS CENTER',
+      ];
+      const trainEye = new THREE.Vector3();
+      const trainLook = new THREE.Vector3();
+
+      updateRide = (dt, elapsed) => {
+        if (!parkWorld) return;
+        const speedMult = actionActiveRef.current ? 2.2 : 1.0;
+        if (!pausedRef.current) {
+          parkWorld.bybExpress.update(dt, speedMult);
+        }
+        parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+
+        // Seat rider cleanly in the first open-air passenger carriage behind the locomotive!
+        const leadCar = parkWorld.bybExpress.cars[1];
+        leadCar.updateMatrixWorld(true);
+
+        trainEye.set(0.0, 2.05, -0.5);
+        leadCar.localToWorld(trainEye);
+
+        trainLook.set(
+          lookOffsetRef.current.x * 16,
+          1.95 + lookOffsetRef.current.y * 6,
+          16
+        );
+        leadCar.localToWorld(trainLook);
+
+        camera.position.copy(trainEye);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(trainLook);
+
+        if (elapsed - lastHudTick > 0.1) {
+          lastHudTick = elapsed;
+          const p = parkWorld.bybExpress.progress;
+          const stationName = stations[Math.floor(p * stations.length) % stations.length];
+          const kmh = Math.round(16 * speedMult);
+          setHud({
+            label1: 'Speed',
+            val1: `${kmh} km/h`,
+            label2: 'Loop',
+            val2: `${Math.round(p * 100)}%`,
+            label3: 'Passing',
+            val3: stationName,
           });
         }
       };

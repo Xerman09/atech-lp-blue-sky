@@ -12,6 +12,7 @@ const RIDE_TO_EXPERIENCE: Record<string, ExperienceRideId> = {
   'pirate-ship': 'pirate-ship',
   'space-bumpers': 'space-bumpers',
   'grand-carousel': 'grand-carousel',
+  'byb-express': 'byb-express',
 };
 
 const RIDE_TABS: { id: RideCategory; label: string }[] = [

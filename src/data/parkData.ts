@@ -112,6 +112,21 @@ export const RIDES: RideItem[] = [
       highlight: 'Illuminated Royal Canopy',
     },
   },
+  {
+    id: 'byb-express',
+    name: 'BYB Express',
+    category: 'family',
+    badge: 'Scenic Tour',
+    badgeStyle: 'tertiary',
+    description:
+      'Board our classic open-air park locomotive for a relaxing twilight loop around the entire Blue Sky Theme Park & BYB Metro grounds.',
+    image: '/images/ride-train.jpg',
+    alt: 'BYB Express scenic theme park locomotive train',
+    specs: {
+      intensity: 'All Ages · Full Loop',
+      highlight: 'Grand Park Tour',
+    },
+  },
 ];
 
 export const PASS_OPTIONS: PassOption[] = [

@@ -133,6 +133,12 @@ export interface ParkWorldHandles {
   group: THREE.Group;
   ferrisWheel: THREE.Group;
   christmasTree: THREE.Group;
+  bybExpress: {
+    curve: THREE.CatmullRomCurve3;
+    cars: THREE.Group[];
+    progress: number;
+    update: (dt: number, speedMult?: number) => void;
+  };
   textures: THREE.Texture[];
 }
 
@@ -623,5 +629,182 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     group.add(person);
   });
 
-  return { group, ferrisWheel, christmasTree, textures };
+  // 11. BYB Express Scenic Railway Loop & Animated Locomotive + 3 Passenger Carriages
+  const trainPts: THREE.Vector3[] = [];
+  const trainSegments = 36;
+  for (let i = 0; i < trainSegments; i++) {
+    const a = (i / trainSegments) * Math.PI * 2;
+    // Clean ground-level loop at r=64m (outside the 42-56m coaster ring, inside 74-95m outer landmarks)
+    const rx = 64 + Math.sin(a * 2) * 3;
+    const rz = 64 + Math.cos(a * 2) * 3;
+    trainPts.push(new THREE.Vector3(Math.cos(a) * rx, groundY + 0.12, Math.sin(a) * rz));
+  }
+  const trainCurve = new THREE.CatmullRomCurve3(trainPts, true, 'catmullrom', 0.5);
+
+  // Dual steel ground rails + wooden railroad sleepers
+  const railHalf = 0.65;
+  const worldUp = new THREE.Vector3(0, 1, 0);
+  const leftRailPts: THREE.Vector3[] = [];
+  const rightRailPts: THREE.Vector3[] = [];
+  const railSamples = 120;
+  for (let i = 0; i < railSamples; i++) {
+    const t = i / railSamples;
+    const p = trainCurve.getPointAt(t);
+    const tan = trainCurve.getTangentAt(t).normalize();
+    const right = new THREE.Vector3().crossVectors(tan, worldUp).normalize();
+    leftRailPts.push(p.clone().addScaledVector(right, -railHalf));
+    rightRailPts.push(p.clone().addScaledVector(right, railHalf));
+  }
+  const trainRailMat = new THREE.MeshStandardMaterial({
+    color: 0x94a3b8,
+    metalness: 0.85,
+    roughness: 0.25,
+  });
+  group.add(
+    new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftRailPts, true), 120, 0.06, 5, true),
+      trainRailMat
+    ),
+    new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightRailPts, true), 120, 0.06, 5, true),
+      trainRailMat
+    )
+  );
+
+  // Instanced wooden sleepers along the BYB Express loop
+  const sleeperCount = 120;
+  const sleeperGeo = new THREE.BoxGeometry(1.75, 0.08, 0.24);
+  const sleeperMat = new THREE.MeshStandardMaterial({ color: 0x3b2416, roughness: 0.9 });
+  const sleepersMesh = new THREE.InstancedMesh(sleeperGeo, sleeperMat, sleeperCount);
+  const dummy = new THREE.Object3D();
+  for (let i = 0; i < sleeperCount; i++) {
+    const t = i / sleeperCount;
+    const p = trainCurve.getPointAt(t);
+    const tan = trainCurve.getTangentAt(t).normalize();
+    dummy.position.set(p.x, groundY + 0.06, p.z);
+    dummy.lookAt(p.x + tan.x, groundY + 0.06, p.z + tan.z);
+    dummy.updateMatrix();
+    sleepersMesh.setMatrixAt(i, dummy.matrix);
+  }
+  group.add(sleepersMesh);
+
+  // Build BYB Express Locomotive + 3 Illuminated Open-Air Passenger Carriages
+  const locoRedMat = new THREE.MeshStandardMaterial({
+    color: 0xb6240e,
+    emissive: 0x3b0800,
+    emissiveIntensity: 0.35,
+    metalness: 0.5,
+    roughness: 0.3,
+  });
+  const locoNavyMat = new THREE.MeshStandardMaterial({
+    color: 0x00274a,
+    metalness: 0.55,
+    roughness: 0.35,
+  });
+  const locoGoldMat = new THREE.MeshStandardMaterial({
+    color: 0xf3a257,
+    emissive: 0x7a4208,
+    emissiveIntensity: 0.45,
+    metalness: 0.85,
+    roughness: 0.2,
+  });
+  const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111827, metalness: 0.7, roughness: 0.4 });
+  const lampGlowMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
+
+  const buildExpressCar = (isLoco: boolean, carIdx: number): THREE.Group => {
+    const car = new THREE.Group();
+    const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.36, 3.6), locoNavyMat);
+    chassis.position.y = 0.48;
+    car.add(chassis);
+
+    // Wheels
+    const wheelGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.16, 10);
+    for (const wz of [-1.15, 1.15]) {
+      for (const wx of [-0.88, 0.88]) {
+        const w = new THREE.Mesh(wheelGeo, wheelMat);
+        w.rotation.z = Math.PI / 2;
+        w.position.set(wx, 0.32, wz);
+        car.add(w);
+      }
+    }
+
+    if (isLoco) {
+      // Classic theme-park steam boiler, brass smokestack, engineer cab & bright headlamp
+      const boiler = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 2.2, 14), locoRedMat);
+      boiler.rotation.x = Math.PI / 2;
+      boiler.position.set(0, 1.25, 0.45);
+      const stack = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.16, 0.95, 10), locoGoldMat);
+      stack.position.set(0, 2.15, 1.15);
+      const cab = new THREE.Mesh(new THREE.BoxGeometry(1.7, 1.65, 1.35), locoNavyMat);
+      cab.position.set(0, 1.45, -1.05);
+      const cabRoof = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.16, 1.6), locoGoldMat);
+      cabRoof.position.set(0, 2.32, -1.05);
+      const cowcatcher = new THREE.Mesh(new THREE.ConeGeometry(0.85, 0.75, 4), locoGoldMat);
+      cowcatcher.rotation.x = Math.PI / 2;
+      cowcatcher.rotation.y = Math.PI / 4;
+      cowcatcher.position.set(0, 0.55, 2.0);
+      const headlamp = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), lampGlowMat);
+      headlamp.position.set(0, 1.55, 1.6);
+      car.add(boiler, stack, cab, cabRoof, cowcatcher, headlamp);
+    } else {
+      // Illuminated open-air touring carriage with canopy roof, gold trim & 3D passengers
+      const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(1.72, 0.72, 3.4), locoRedMat);
+      lowerBody.position.y = 0.98;
+      const roof = new THREE.Mesh(new THREE.BoxGeometry(1.85, 0.14, 3.55), locoNavyMat);
+      roof.position.y = 2.28;
+      const roofTrim = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.08, 3.6), locoGoldMat);
+      roofTrim.position.y = 2.18;
+      car.add(lowerBody, roof, roofTrim);
+
+      const postGeo = new THREE.CylinderGeometry(0.04, 0.04, 1.0, 6);
+      for (const px of [-0.78, 0.78]) {
+        for (const pz of [-1.5, 1.5]) {
+          const post = new THREE.Mesh(postGeo, locoGoldMat);
+          post.position.set(px, 1.72, pz);
+          car.add(post);
+        }
+      }
+
+      // Seated 3D passengers in the open-air carriage
+      for (let pIdx = 0; pIdx < 2; pIdx++) {
+        const pz = pIdx === 0 ? -0.65 : 0.65;
+        const pTorso = new THREE.Mesh(
+          new THREE.BoxGeometry(0.42, 0.45, 0.24),
+          guestShirtMats[(carIdx * 2 + pIdx) % guestShirtMats.length]
+        );
+        pTorso.position.set(pIdx === 0 ? -0.32 : 0.32, 1.48, pz);
+        const pHead = new THREE.Mesh(gHeadGeo, guestSkinMat);
+        pHead.position.set(pIdx === 0 ? -0.32 : 0.32, 1.86, pz);
+        car.add(pTorso, pHead);
+      }
+    }
+    return car;
+  };
+
+  const expressCars: THREE.Group[] = [];
+  for (let i = 0; i < 4; i++) {
+    const car = buildExpressCar(i === 0, i);
+    group.add(car);
+    expressCars.push(car);
+  }
+
+  const bybExpress = {
+    curve: trainCurve,
+    cars: expressCars,
+    progress: 0.18,
+    update(dt: number, speedMult = 1.0) {
+      this.progress = (this.progress + dt * 0.018 * speedMult) % 1;
+      const spacing = 0.0115;
+      for (let i = 0; i < this.cars.length; i++) {
+        const t = ((this.progress - i * spacing) % 1 + 1) % 1;
+        const pos = this.curve.getPointAt(t);
+        const tan = this.curve.getTangentAt(t).normalize();
+        this.cars[i].position.set(pos.x, groundY, pos.z);
+        this.cars[i].lookAt(pos.x + tan.x, groundY, pos.z + tan.z);
+      }
+    },
+  };
+  bybExpress.update(0, 1);
+
+  return { group, ferrisWheel, christmasTree, bybExpress, textures };
 }
