@@ -42,6 +42,35 @@ export function LocationFaqSection() {
               </p>
             </div>
           </div>
+
+          {/* Real Interactive Google Map of Blue Sky Theme Park, BYB Metro, Bayambang */}
+          <div className="mt-2 rounded-2xl overflow-hidden border border-white/20 bg-[#031124]/80 shadow-2xl">
+            <div className="px-4 py-3 flex items-center justify-between gap-3 border-b border-white/10">
+              <div className="flex items-center gap-2 text-white">
+                <span className="material-symbols-outlined text-accent-gold text-body-lg" aria-hidden="true">
+                  location_on
+                </span>
+                <span className="font-label text-label-sm">
+                  Blue Sky Theme Park · BYB Metro, Brgy. Bani, Bayambang
+                </span>
+              </div>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=Blue+Sky+Theme+Park+BYB+Metro+Bayambang+Pangasinan"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-mono text-label-sm text-accent-gold hover:underline shrink-0"
+              >
+                Open Maps ↗
+              </a>
+            </div>
+            <iframe
+              title="Blue Sky Theme Park & Events Center, BYB Metro, Bayambang Map"
+              src="https://maps.google.com/maps?q=Blue%20Sky%20Theme%20Park%20BYB%20Metro%20Bayambang%20Pangasinan&t=&z=15&ie=UTF8&iwloc=&output=embed"
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="w-full h-64 border-0"
+            />
+          </div>
         </div>
 
         <div className="flex flex-col gap-4">

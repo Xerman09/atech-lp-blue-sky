@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { buildBlueSkyParkWorld, ParkWorldHandles } from '../utils/parkWorld3D';
 import { SeasonId } from '../utils/season';
 
 export type ExperienceRideId =
@@ -181,113 +182,6 @@ function computeBankedFrames(curve: THREE.CatmullRomCurve3, segments: number) {
   return { positions, tangents, rights, ups };
 }
 
-function buildMiniFerrisLandmark(): { group: THREE.Group; wheel: THREE.Group } {
-  const group = new THREE.Group();
-  const wheel = new THREE.Group();
-  const radius = 17;
-
-  const rimMat = new THREE.MeshStandardMaterial({
-    color: 0xe6f0ff,
-    metalness: 0.7,
-    roughness: 0.25,
-    emissive: 0x204b85,
-    emissiveIntensity: 0.5,
-  });
-  const goldMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
-  const spokeMat = new THREE.MeshStandardMaterial({
-    color: 0x81a9dd,
-    metalness: 0.65,
-    roughness: 0.3,
-  });
-
-  const rimGeo = new THREE.TorusGeometry(radius, 0.26, 8, 40);
-  const frontRim = new THREE.Mesh(rimGeo, rimMat);
-  frontRim.position.z = 1.4;
-  const backRim = new THREE.Mesh(rimGeo, rimMat);
-  backRim.position.z = -1.4;
-  wheel.add(frontRim, backRim);
-
-  const innerRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.62, 0.14, 8, 32), goldMat);
-  wheel.add(innerRing);
-
-  const spokeGeo = new THREE.CylinderGeometry(0.08, 0.08, radius * 2, 6);
-  const cabGeo = new THREE.BoxGeometry(1.15, 1.35, 1.9);
-  const cabMat = new THREE.MeshStandardMaterial({
-    color: 0xffdcc1,
-    emissive: 0xf3a257,
-    emissiveIntensity: 0.85,
-  });
-
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
-    const spoke = new THREE.Mesh(spokeGeo, spokeMat);
-    spoke.rotation.z = a;
-    wheel.add(spoke);
-    const cab = new THREE.Mesh(cabGeo, cabMat);
-    cab.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0);
-    wheel.add(cab);
-  }
-
-  wheel.position.y = 21;
-  group.add(wheel);
-
-  const legMat = new THREE.MeshStandardMaterial({ color: 0x102c4d, metalness: 0.8, roughness: 0.35 });
-  const legGeo = new THREE.CylinderGeometry(0.45, 0.7, 25, 8);
-  for (const [x, z, rotZ] of [
-    [-5.8, 2.4, 0.24],
-    [5.8, 2.4, -0.24],
-    [-5.8, -2.4, 0.24],
-    [5.8, -2.4, -0.24],
-  ]) {
-    const leg = new THREE.Mesh(legGeo, legMat);
-    leg.position.set(x, 10, z);
-    leg.rotation.z = rotZ;
-    group.add(leg);
-  }
-
-  return { group, wheel };
-}
-
-function buildHolidayTreeLandmark(): THREE.Group {
-  const tree = new THREE.Group();
-  const foliageMat = new THREE.MeshStandardMaterial({
-    color: 0x0b4a2f,
-    roughness: 0.65,
-    emissive: 0x052618,
-    emissiveIntensity: 0.45,
-  });
-  const goldMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
-  const redMat = new THREE.MeshBasicMaterial({ color: 0xff4b3e });
-  const bulbGeo = new THREE.SphereGeometry(0.24, 8, 8);
-
-  const tiers = [
-    { r: 6.2, h: 8.5, y: 6.5 },
-    { r: 4.8, h: 7.2, y: 11.4 },
-    { r: 3.3, h: 5.8, y: 15.6 },
-    { r: 1.9, h: 4.2, y: 19.0 },
-  ];
-
-  tiers.forEach((tier, idx) => {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(tier.r, tier.h, 12), foliageMat);
-    cone.position.y = tier.y;
-    tree.add(cone);
-
-    const count = 10 - idx * 2;
-    for (let i = 0; i < count; i++) {
-      const a = (i / count) * Math.PI * 2 + idx * 0.4;
-      const bulb = new THREE.Mesh(bulbGeo, i % 2 === 0 ? goldMat : redMat);
-      bulb.position.set(Math.cos(a) * tier.r * 0.88, tier.y - tier.h * 0.36, Math.sin(a) * tier.r * 0.88);
-      tree.add(bulb);
-    }
-  });
-
-  const star = new THREE.Mesh(new THREE.OctahedronGeometry(1.05, 0), new THREE.MeshBasicMaterial({ color: 0xffe49e }));
-  star.position.y = 22;
-  tree.add(star);
-
-  return tree;
-}
-
 function buildPovCockpit(): THREE.Group {
   const cockpit = new THREE.Group();
 
@@ -339,10 +233,10 @@ function buildPovCockpit(): THREE.Group {
   rightSide.position.x = 0.72;
   cockpit.add(leftSide, rightSide);
 
-  // Chrome padded safety lap bar in lower foreground
-  const bar = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 10, 24, Math.PI), chromeMat);
-  bar.position.set(0, -0.52, 0.78);
-  bar.rotation.x = -0.35;
+  // Chrome padded safety lap bar tucked low in foreground so track & park stay unobstructed
+  const bar = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.036, 10, 24, Math.PI), chromeMat);
+  bar.position.set(0, -0.76, 0.92);
+  bar.rotation.x = -0.25;
   cockpit.add(bar);
 
   // Twin warm-white LED headlights
@@ -463,23 +357,24 @@ export function RideExperienceModal({
     keyLight.position.set(30, 50, -25);
     scene.add(keyLight);
 
-    // Ground
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(320, 320),
-      new THREE.MeshStandardMaterial({
-        color: isSnowWorld ? 0xdbeeff : 0x051428,
-        roughness: isSnowWorld ? 0.65 : 0.85,
-        metalness: isSnowWorld ? 0.05 : 0.25,
-      })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = 0;
-    scene.add(ground);
-
-    if (!isSnowWorld) {
-      const grid = new THREE.GridHelper(220, 44, 0x1f4e84, 0x0a2240);
-      grid.position.y = 0.05;
-      scene.add(grid);
+    // Ground / Actual Blue Sky Theme Park & BYB Metro Grounds
+    let parkWorld: ParkWorldHandles | null = null;
+    if (isSnowWorld) {
+      const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(320, 320),
+        new THREE.MeshStandardMaterial({
+          color: 0xdbeeff,
+          roughness: 0.65,
+          metalness: 0.05,
+        })
+      );
+      ground.rotation.x = -Math.PI / 2;
+      ground.position.y = 0;
+      scene.add(ground);
+    } else {
+      parkWorld = buildBlueSkyParkWorld(season, 0);
+      scene.add(parkWorld.group);
+      disposables.push(...parkWorld.textures);
     }
 
     // Floating particles (snow or golden park lights)
@@ -640,61 +535,6 @@ export function RideExperienceModal({
         }
       }
 
-      // Park center landmarks: rotating 50m Giant Ferris Wheel + Events Pavilion + Holiday Tree
-      const ferris = buildMiniFerrisLandmark();
-      ferris.group.position.set(-10, 0, -6);
-      ferris.group.rotation.y = 0.6;
-      scene.add(ferris.group);
-
-      // Illuminated Events Center Pavilion silhouette
-      const pavilion = new THREE.Group();
-      const pavBody = new THREE.Mesh(
-        new THREE.BoxGeometry(20, 7.5, 13),
-        new THREE.MeshStandardMaterial({ color: 0x0b223d, metalness: 0.4, roughness: 0.5 })
-      );
-      pavBody.position.y = 3.75;
-      const pavRoof = new THREE.Mesh(
-        new THREE.CylinderGeometry(7.2, 7.2, 20.6, 16, 1, false, 0, Math.PI),
-        new THREE.MeshStandardMaterial({
-          color: 0x1a3e6b,
-          emissive: 0x0b203d,
-          metalness: 0.6,
-          roughness: 0.3,
-        })
-      );
-      pavRoof.rotation.z = Math.PI / 2;
-      pavRoof.position.y = 7.5;
-      const pavGlow = new THREE.Mesh(
-        new THREE.BoxGeometry(17.5, 2.2, 13.2),
-        new THREE.MeshBasicMaterial({ color: 0xf3a257 })
-      );
-      pavGlow.position.y = 3.2;
-      pavilion.add(pavBody, pavRoof, pavGlow);
-      pavilion.position.set(16, 0, 12);
-      pavilion.rotation.y = -0.35;
-      scene.add(pavilion);
-
-      if (season === 'christmas') {
-        const tree = buildHolidayTreeLandmark();
-        tree.position.set(14, 0, -14);
-        scene.add(tree);
-      }
-
-      // Warm plaza promenade lamp posts
-      const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x142c47, metalness: 0.7 });
-      const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xffd599 });
-      for (let i = 0; i < 18; i++) {
-        const a = (i / 18) * Math.PI * 2;
-        const r = 34;
-        const px = Math.cos(a) * r;
-        const pz = Math.sin(a) * r;
-        const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.2, 6), lampPostMat);
-        post.position.set(px, 2.1, pz);
-        const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), lampBulbMat);
-        bulb.position.set(px, 4.35, pz);
-        scene.add(post, bulb);
-      }
-
       // First-person coaster cockpit attached to the track frame
       const cockpit = buildPovCockpit();
       scene.add(cockpit);
@@ -737,13 +577,13 @@ export function RideExperienceModal({
         const f = sampleFrame(progress);
         const ahead = sampleFrame(progress + 0.028);
 
-        // Position & bank the front coaster car cockpit right below the rider's eyes
+        // Position & bank the front coaster car cockpit cleanly below the rider's sightline
         cockpitMatrix.makeBasis(f.right, f.up, f.tan);
-        cockpit.position.copy(f.pos).addScaledVector(f.up, 1.38);
+        cockpit.position.copy(f.pos).addScaledVector(f.up, 1.28);
         cockpit.quaternion.setFromRotationMatrix(cockpitMatrix);
 
         // Rider eye position seated cleanly inside cockpit
-        camera.position.copy(f.pos).addScaledVector(f.up, 1.48).addScaledVector(f.tan, 0.15);
+        camera.position.copy(f.pos).addScaledVector(f.up, 1.62).addScaledVector(f.tan, 0.18);
         smoothUp.lerp(f.up, Math.min(1, dt * 8));
         camera.up.copy(smoothUp);
 
@@ -757,7 +597,9 @@ export function RideExperienceModal({
         headLight.position.copy(f.pos).addScaledVector(f.tan, 6).addScaledVector(f.up, 1.4);
 
         // Spin Ferris wheel & drift seasonal snow
-        ferris.wheel.rotation.z = elapsed * 0.16;
+        if (parkWorld) {
+          parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+        }
         if (season === 'christmas') {
           const posAttr = pGeo.getAttribute('position') as THREE.BufferAttribute;
           for (let i = 0; i < pCount; i++) {

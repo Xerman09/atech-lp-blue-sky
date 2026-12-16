@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
+import { buildBlueSkyParkWorld } from '../utils/parkWorld3D';
 import { SeasonId } from '../utils/season';
 
 type CameraMode = 'chase' | 'pov';
@@ -91,155 +92,6 @@ function computeStabilizedFrames(curve: THREE.CatmullRomCurve3, segments: number
   }
 
   return { positions, tangents, rights, ups };
-}
-
-function buildFerrisWheel(): { group: THREE.Group; wheel: THREE.Group } {
-  const group = new THREE.Group();
-  const wheel = new THREE.Group();
-  const radius = 16;
-
-  const rimMat = new THREE.MeshStandardMaterial({
-    color: 0xe6f0ff,
-    metalness: 0.75,
-    roughness: 0.25,
-    emissive: 0x1a4478,
-    emissiveIntensity: 0.45,
-  });
-
-  const goldMat = new THREE.MeshStandardMaterial({
-    color: 0xf3a257,
-    emissive: 0xf3a257,
-    emissiveIntensity: 0.9,
-    roughness: 0.2,
-  });
-
-  const spokeMat = new THREE.MeshStandardMaterial({
-    color: 0x81a9dd,
-    metalness: 0.7,
-    roughness: 0.3,
-    emissive: 0x2a4f85,
-    emissiveIntensity: 0.3,
-  });
-
-  const rimGeo = new THREE.TorusGeometry(radius, 0.28, 10, 48);
-  const frontRim = new THREE.Mesh(rimGeo, rimMat);
-  frontRim.position.z = 1.4;
-  const backRim = new THREE.Mesh(rimGeo, rimMat);
-  backRim.position.z = -1.4;
-  wheel.add(frontRim, backRim);
-
-  const innerRimGeo = new THREE.TorusGeometry(radius * 0.62, 0.14, 8, 36);
-  const innerFront = new THREE.Mesh(innerRimGeo, goldMat);
-  innerFront.position.z = 1.2;
-  const innerBack = new THREE.Mesh(innerRimGeo, goldMat);
-  innerBack.position.z = -1.2;
-  wheel.add(innerFront, innerBack);
-
-  const spokeCount = 16;
-  const spokeGeo = new THREE.CylinderGeometry(0.08, 0.08, radius * 2, 6);
-  const gondolaGeo = new THREE.BoxGeometry(1.1, 1.3, 1.8);
-  const gondolaMat = new THREE.MeshStandardMaterial({
-    color: 0xffdcc1,
-    emissive: 0xf3a257,
-    emissiveIntensity: 0.75,
-    roughness: 0.3,
-  });
-
-  for (let i = 0; i < spokeCount; i++) {
-    const angle = (i / spokeCount) * Math.PI * 2;
-    const spoke = new THREE.Mesh(spokeGeo, spokeMat);
-    spoke.rotation.z = angle;
-    wheel.add(spoke);
-
-    const gondola = new THREE.Mesh(gondolaGeo, gondolaMat);
-    gondola.position.set(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
-    wheel.add(gondola);
-  }
-
-  const hub = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.4, 3.6, 20), goldMat);
-  hub.rotation.x = Math.PI / 2;
-  wheel.add(hub);
-
-  wheel.position.y = 20;
-  group.add(wheel);
-
-  const legMat = new THREE.MeshStandardMaterial({
-    color: 0x0e2a4a,
-    metalness: 0.8,
-    roughness: 0.35,
-  });
-  const legGeo = new THREE.CylinderGeometry(0.42, 0.65, 24, 8);
-  const legOffsets = [
-    [-5.5, 2.5, 0.24],
-    [5.5, 2.5, -0.24],
-    [-5.5, -2.5, 0.24],
-    [5.5, -2.5, -0.24],
-  ];
-  for (const [x, z, rotZ] of legOffsets) {
-    const leg = new THREE.Mesh(legGeo, legMat);
-    leg.position.set(x, 9, z);
-    leg.rotation.z = rotZ;
-    group.add(leg);
-  }
-
-  return { group, wheel };
-}
-
-function buildChristmasTree(): THREE.Group {
-  const tree = new THREE.Group();
-
-  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3d1e00, roughness: 0.9 });
-  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.3, 4.5, 10), trunkMat);
-  trunk.position.y = 2.25;
-  tree.add(trunk);
-
-  const foliageMat = new THREE.MeshStandardMaterial({
-    color: 0x0b4a2f,
-    roughness: 0.65,
-    metalness: 0.15,
-    emissive: 0x041f14,
-    emissiveIntensity: 0.4,
-  });
-
-  const tiers = [
-    { radius: 7.2, height: 10, y: 8.5 },
-    { radius: 5.6, height: 8.5, y: 14.2 },
-    { radius: 4.0, height: 7.0, y: 19.2 },
-    { radius: 2.3, height: 5.2, y: 23.4 },
-  ];
-
-  const goldBulbMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
-  const redBulbMat = new THREE.MeshBasicMaterial({ color: 0xff4b3e });
-  const bulbGeo = new THREE.SphereGeometry(0.22, 8, 8);
-
-  tiers.forEach((tier, tIdx) => {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(tier.radius, tier.height, 14), foliageMat);
-    cone.position.y = tier.y;
-    tree.add(cone);
-
-    const ornamentCount = 10 - tIdx * 2;
-    for (let i = 0; i < ornamentCount; i++) {
-      const angle = (i / ornamentCount) * Math.PI * 2 + tIdx * 0.5;
-      const bulb = new THREE.Mesh(bulbGeo, i % 2 === 0 ? goldBulbMat : redBulbMat);
-      bulb.position.set(
-        Math.cos(angle) * (tier.radius * 0.88),
-        tier.y - tier.height * 0.36,
-        Math.sin(angle) * (tier.radius * 0.88)
-      );
-      tree.add(bulb);
-    }
-  });
-
-  const starMat = new THREE.MeshBasicMaterial({ color: 0xffe49e });
-  const star = new THREE.Mesh(new THREE.OctahedronGeometry(1.15, 0), starMat);
-  star.position.y = 26.8;
-  tree.add(star);
-
-  const treeGlow = new THREE.PointLight(0xf3a257, 28, 36, 1.5);
-  treeGlow.position.set(0, 26.5, 0);
-  tree.add(treeGlow);
-
-  return tree;
 }
 
 function buildCoasterCar(isLead: boolean): THREE.Group {
@@ -501,32 +353,10 @@ export function GlobalRollercoasterBackground({
       }
     }
 
-    const ground = new THREE.Mesh(
-      new THREE.PlaneGeometry(380, 380),
-      new THREE.MeshStandardMaterial({
-        color: 0x051428,
-        roughness: 0.85,
-        metalness: 0.2,
-      })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.y = groundY;
-    scene.add(ground);
-
-    const grid = new THREE.GridHelper(260, 52, 0x1b4678, 0x0a2240);
-    grid.position.y = groundY + 0.04;
-    scene.add(grid);
-
-    const ferris = buildFerrisWheel();
-    ferris.group.position.set(-28, groundY, -54);
-    ferris.group.rotation.y = 0.45;
-    scene.add(ferris.group);
-
-    const christmasTree = buildChristmasTree();
-    christmasTree.position.set(22, groundY, -46);
-    christmasTree.visible = seasonRef.current === 'christmas';
-    christmasTreeRef.current = christmasTree;
-    scene.add(christmasTree);
+    // Actual Blue Sky Theme Park & BYB Metro 3D grounds
+    const parkWorld = buildBlueSkyParkWorld(seasonRef.current, groundY);
+    scene.add(parkWorld.group);
+    christmasTreeRef.current = parkWorld.christmasTree;
 
     const particleCount = 650;
     const particlePositions = new Float32Array(particleCount * 3);
@@ -684,7 +514,7 @@ export function GlobalRollercoasterBackground({
         camera.lookAt(smoothLookAt);
       }
 
-      ferris.wheel.rotation.z = elapsed * 0.14;
+      parkWorld.ferrisWheel.rotation.z = elapsed * 0.14;
       particles.rotation.y = elapsed * 0.015;
 
       if (seasonRef.current === 'christmas') {
@@ -721,6 +551,7 @@ export function GlobalRollercoasterBackground({
       window.removeEventListener('resize', onResize);
       renderer.dispose();
       glowTexture.dispose();
+      parkWorld.textures.forEach((t) => t.dispose());
       if (renderer.domElement.parentNode === host) {
         host.removeChild(renderer.domElement);
       }

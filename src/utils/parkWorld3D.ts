@@ -1,0 +1,446 @@
+import * as THREE from 'three';
+import { SeasonId } from './season';
+
+function createMarqueeTexture(text: string, accentColor: string, bgColor = '#041a36'): THREE.CanvasTexture {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, 512, 128);
+    ctx.strokeStyle = accentColor;
+    ctx.lineWidth = 8;
+    ctx.strokeRect(8, 8, 496, 112);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 52px "Quicksand", sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.shadowColor = accentColor;
+    ctx.shadowBlur = 18;
+    ctx.fillText(text, 256, 66);
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createParkGroundTexture(): THREE.CanvasTexture {
+  const size = 1024;
+  const canvas = document.createElement('canvas');
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    // Rich Pangasinan twilight emerald grass base
+    ctx.fillStyle = '#0d261d';
+    ctx.fillRect(0, 0, size, size);
+
+    // Subtle landscaped lawn patches
+    ctx.fillStyle = '#123326';
+    for (let i = 0; i < 40; i++) {
+      const x = (i * 173) % size;
+      const y = (i * 251) % size;
+      ctx.beginPath();
+      ctx.arc(x, y, 55 + (i % 4) * 20, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // BYB Metro Bani Barangay Road outer boulevard
+    ctx.strokeStyle = '#1b2636';
+    ctx.lineWidth = 42;
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.86);
+    ctx.lineTo(size, size * 0.86);
+    ctx.stroke();
+
+    // Dashed road center line
+    ctx.strokeStyle = '#d99b4e';
+    ctx.lineWidth = 3;
+    ctx.setLineDash([18, 18]);
+    ctx.beginPath();
+    ctx.moveTo(0, size * 0.86);
+    ctx.lineTo(size, size * 0.86);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Central paved Blue Sky Theme Park circular plaza
+    ctx.fillStyle = '#253142';
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 165, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner warm stone medallion
+    ctx.strokeStyle = '#5e738c';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.arc(size / 2, size / 2, 140, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Radiating promenade walkways connecting attractions
+    ctx.strokeStyle = '#2c3a4f';
+    ctx.lineWidth = 28;
+    const angles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, Math.PI / 4, (3 * Math.PI) / 4];
+    for (const a of angles) {
+      ctx.beginPath();
+      ctx.moveTo(size / 2, size / 2);
+      ctx.lineTo(size / 2 + Math.cos(a) * 340, size / 2 + Math.sin(a) * 340);
+      ctx.stroke();
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  return tex;
+}
+
+function buildTropicalPalm(): THREE.Group {
+  const palm = new THREE.Group();
+  const trunkMat = new THREE.MeshStandardMaterial({ color: 0x3b281c, roughness: 0.9 });
+  const leafMat = new THREE.MeshStandardMaterial({ color: 0x164a32, roughness: 0.75 });
+
+  const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.32, 6.2, 7), trunkMat);
+  trunk.position.y = 3.1;
+  trunk.rotation.z = 0.06;
+  palm.add(trunk);
+
+  const frondGeo = new THREE.ConeGeometry(0.55, 3.2, 5);
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const frond = new THREE.Mesh(frondGeo, leafMat);
+    frond.position.set(Math.cos(a) * 1.15, 6.0, Math.sin(a) * 1.15);
+    frond.rotation.z = -Math.cos(a) * 1.15;
+    frond.rotation.x = Math.sin(a) * 1.15;
+    palm.add(frond);
+  }
+  return palm;
+}
+
+export interface ParkWorldHandles {
+  group: THREE.Group;
+  ferrisWheel: THREE.Group;
+  christmasTree: THREE.Group;
+  textures: THREE.Texture[];
+}
+
+/**
+ * Builds the 3D grounds of Blue Sky Theme Park & Events Center at BYB Metro, Bayambang:
+ * - Landscaped emerald lawns, paved circular promenade & Bani Barangay Road
+ * - Illuminated "BLUE SKY" Grand Entrance Archway
+ * - 50m Giant Ferris Wheel landmark
+ * - 800-Seat Events Center Grand Pavilion
+ * - Snow World frosted winter attraction hall
+ * - BYB Metro SME food stalls & dining row
+ * - Distant St. Vincent Ferrer Bamboo Statue monument on the Bayambang horizon
+ * - Tropical palms, plaza lamp posts, and seasonal Giant Christmas Tree
+ */
+export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldHandles {
+  const group = new THREE.Group();
+  const textures: THREE.Texture[] = [];
+
+  // 1. Landscaped Ground & Promenade
+  const groundTex = createParkGroundTexture();
+  textures.push(groundTex);
+  const ground = new THREE.Mesh(
+    new THREE.PlaneGeometry(340, 340),
+    new THREE.MeshStandardMaterial({
+      map: groundTex,
+      roughness: 0.88,
+      metalness: 0.08,
+    })
+  );
+  ground.rotation.x = -Math.PI / 2;
+  ground.position.y = groundY;
+  group.add(ground);
+
+  // 2. Illuminated "BLUE SKY" Grand Entrance Archway (along promenade south side)
+  const archGroup = new THREE.Group();
+  const pillarMat = new THREE.MeshStandardMaterial({
+    color: 0x0a3d6b,
+    metalness: 0.5,
+    roughness: 0.35,
+  });
+  const archGoldMat = new THREE.MeshStandardMaterial({
+    color: 0xf3a257,
+    emissive: 0x99530c,
+    emissiveIntensity: 0.55,
+    metalness: 0.8,
+    roughness: 0.2,
+  });
+  const leftCol = new THREE.Mesh(new THREE.BoxGeometry(1.6, 10, 1.6), pillarMat);
+  leftCol.position.set(-7.5, 5, 0);
+  const rightCol = leftCol.clone();
+  rightCol.position.x = 7.5;
+  const headerBeam = new THREE.Mesh(new THREE.BoxGeometry(17.5, 3.2, 1.8), pillarMat);
+  headerBeam.position.set(0, 10.6, 0);
+  const archTrim = new THREE.Mesh(new THREE.TorusGeometry(7.5, 0.25, 8, 28, Math.PI), archGoldMat);
+  archTrim.position.set(0, 6.5, 0);
+
+  const blueSkySignTex = createMarqueeTexture('BLUE SKY', '#F3A257', '#00274A');
+  textures.push(blueSkySignTex);
+  const signPlane = new THREE.Mesh(
+    new THREE.PlaneGeometry(14.5, 2.6),
+    new THREE.MeshBasicMaterial({ map: blueSkySignTex, side: THREE.DoubleSide })
+  );
+  signPlane.position.set(0, 10.6, 0.96);
+  const signBack = signPlane.clone();
+  signBack.position.z = -0.96;
+  archGroup.add(leftCol, rightCol, headerBeam, archTrim, signPlane, signBack);
+  archGroup.position.set(0, groundY, 34);
+  group.add(archGroup);
+
+  // 3. 50m Giant Ferris Wheel (Iconic Centerpiece)
+  const ferrisGroup = new THREE.Group();
+  const ferrisWheel = new THREE.Group();
+  const radius = 18;
+
+  const rimMat = new THREE.MeshStandardMaterial({
+    color: 0xe6f0ff,
+    metalness: 0.72,
+    roughness: 0.24,
+    emissive: 0x204b85,
+    emissiveIntensity: 0.55,
+  });
+  const goldBasicMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
+  const spokeMat = new THREE.MeshStandardMaterial({
+    color: 0x81a9dd,
+    metalness: 0.65,
+    roughness: 0.3,
+  });
+
+  const rimGeo = new THREE.TorusGeometry(radius, 0.28, 8, 42);
+  const fRim = new THREE.Mesh(rimGeo, rimMat);
+  fRim.position.z = 1.5;
+  const bRim = new THREE.Mesh(rimGeo, rimMat);
+  bRim.position.z = -1.5;
+  ferrisWheel.add(fRim, bRim);
+
+  const innerRing = new THREE.Mesh(
+    new THREE.TorusGeometry(radius * 0.62, 0.14, 8, 32),
+    goldBasicMat
+  );
+  ferrisWheel.add(innerRing);
+
+  const spokeGeo = new THREE.CylinderGeometry(0.08, 0.08, radius * 2, 6);
+  const cabGeo = new THREE.BoxGeometry(1.2, 1.4, 2.0);
+  const cabMat = new THREE.MeshStandardMaterial({
+    color: 0xffdcc1,
+    emissive: 0xf3a257,
+    emissiveIntensity: 0.85,
+  });
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const spoke = new THREE.Mesh(spokeGeo, spokeMat);
+    spoke.rotation.z = a;
+    ferrisWheel.add(spoke);
+    const cab = new THREE.Mesh(cabGeo, cabMat);
+    cab.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0);
+    ferrisWheel.add(cab);
+  }
+  ferrisWheel.position.y = 22;
+  ferrisGroup.add(ferrisWheel);
+
+  const legMat = new THREE.MeshStandardMaterial({ color: 0x102c4d, metalness: 0.8, roughness: 0.35 });
+  const legGeo = new THREE.CylinderGeometry(0.45, 0.72, 26, 8);
+  for (const [x, z, rotZ] of [
+    [-6.0, 2.5, 0.24],
+    [6.0, 2.5, -0.24],
+    [-6.0, -2.5, 0.24],
+    [6.0, -2.5, -0.24],
+  ]) {
+    const leg = new THREE.Mesh(legGeo, legMat);
+    leg.position.set(x, 10.5, z);
+    leg.rotation.z = rotZ;
+    ferrisGroup.add(leg);
+  }
+  ferrisGroup.position.set(-14, groundY, -10);
+  ferrisGroup.rotation.y = 0.55;
+  group.add(ferrisGroup);
+
+  // 4. 800-Seat Blue Sky Events Center Pavilion
+  const pavilion = new THREE.Group();
+  const pavBody = new THREE.Mesh(
+    new THREE.BoxGeometry(22, 8, 14),
+    new THREE.MeshStandardMaterial({ color: 0x102947, metalness: 0.35, roughness: 0.45 })
+  );
+  pavBody.position.y = 4;
+  const pavRoof = new THREE.Mesh(
+    new THREE.CylinderGeometry(7.6, 7.6, 22.8, 16, 1, false, 0, Math.PI),
+    new THREE.MeshStandardMaterial({
+      color: 0x1d4675,
+      emissive: 0x0a203d,
+      metalness: 0.6,
+      roughness: 0.3,
+    })
+  );
+  pavRoof.rotation.z = Math.PI / 2;
+  pavRoof.position.y = 8;
+  const pavWindows = new THREE.Mesh(
+    new THREE.BoxGeometry(19, 2.6, 14.2),
+    new THREE.MeshBasicMaterial({ color: 0xffcf87 })
+  );
+  pavWindows.position.y = 3.5;
+
+  const eventsSignTex = createMarqueeTexture('EVENTS CENTER', '#F3A257', '#00274A');
+  textures.push(eventsSignTex);
+  const eventsSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(11, 2.1),
+    new THREE.MeshBasicMaterial({ map: eventsSignTex, side: THREE.DoubleSide })
+  );
+  eventsSign.position.set(0, 7.2, 7.2);
+  pavilion.add(pavBody, pavRoof, pavWindows, eventsSign);
+  pavilion.position.set(17, groundY, 13);
+  pavilion.rotation.y = -0.4;
+  group.add(pavilion);
+
+  // 5. Snow World Frosted Pavilion
+  const snowHall = new THREE.Group();
+  const snowDome = new THREE.Mesh(
+    new THREE.SphereGeometry(8.2, 20, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+    new THREE.MeshStandardMaterial({
+      color: 0xd3e4ff,
+      emissive: 0x265994,
+      emissiveIntensity: 0.55,
+      roughness: 0.25,
+      metalness: 0.15,
+    })
+  );
+  const snowRing = new THREE.Mesh(
+    new THREE.TorusGeometry(8.3, 0.24, 8, 32),
+    new THREE.MeshBasicMaterial({ color: 0x81a9dd })
+  );
+  snowRing.rotation.x = Math.PI / 2;
+  snowRing.position.y = 0.25;
+
+  const snowSignTex = createMarqueeTexture('SNOW WORLD', '#81A9DD', '#06264a');
+  textures.push(snowSignTex);
+  const snowSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(9.2, 2.0),
+    new THREE.MeshBasicMaterial({ map: snowSignTex, side: THREE.DoubleSide })
+  );
+  snowSign.position.set(0, 4.5, 8.1);
+  snowHall.add(snowDome, snowRing, snowSign);
+  snowHall.position.set(-20, groundY, 16);
+  snowHall.rotation.y = 0.45;
+  group.add(snowHall);
+
+  // 6. BYB Metro SME Dining & Food Stall Row
+  const stallRoofColors = [0xb6240e, 0xf3a257, 0x0a3d6b, 0xb6240e, 0xf3a257];
+  const stallBaseMat = new THREE.MeshStandardMaterial({ color: 0xf1f0f5, roughness: 0.7 });
+  const warmCounterMat = new THREE.MeshBasicMaterial({ color: 0xffe0a8 });
+
+  for (let i = 0; i < 5; i++) {
+    const stall = new THREE.Group();
+    const base = new THREE.Mesh(new THREE.BoxGeometry(4.2, 2.8, 3.2), stallBaseMat);
+    base.position.y = 1.4;
+    const awning = new THREE.Mesh(
+      new THREE.ConeGeometry(3.2, 1.5, 4),
+      new THREE.MeshStandardMaterial({ color: stallRoofColors[i], roughness: 0.4 })
+    );
+    awning.rotation.y = Math.PI / 4;
+    awning.position.y = 3.55;
+    const windowGlow = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 3.3), warmCounterMat);
+    windowGlow.position.y = 1.65;
+    stall.add(base, awning, windowGlow);
+    stall.position.set(-14 + i * 7, groundY, 27);
+    group.add(stall);
+  }
+
+  // 7. Distant Horizon Landmark: St. Vincent Ferrer Bamboo Statue (Bayambang's 50.23m World-Record Monument)
+  const monument = new THREE.Group();
+  const bambooMat = new THREE.MeshStandardMaterial({
+    color: 0xc99a5b,
+    emissive: 0x5c3a14,
+    emissiveIntensity: 0.55,
+    roughness: 0.6,
+  });
+  const pedestal = new THREE.Mesh(
+    new THREE.BoxGeometry(10, 7, 10),
+    new THREE.MeshStandardMaterial({ color: 0x2a3342, roughness: 0.8 })
+  );
+  pedestal.position.y = 3.5;
+  const robe = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.2, 28, 12), bambooMat);
+  robe.position.y = 21;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(2.3, 12, 12), bambooMat);
+  head.position.y = 37;
+  const halo = new THREE.Mesh(
+    new THREE.TorusGeometry(3.6, 0.25, 8, 24),
+    new THREE.MeshBasicMaterial({ color: 0xffe099 })
+  );
+  halo.position.set(0, 38.2, -0.8);
+  const monGlow = new THREE.PointLight(0xf3a257, 45, 70, 1.5);
+  monGlow.position.set(0, 26, 8);
+  monument.add(pedestal, robe, head, halo, monGlow);
+  monument.position.set(42, groundY, -95);
+  monument.rotation.y = -0.35;
+  group.add(monument);
+
+  // 8. Seasonal 3D Giant Christmas Tree in Central Plaza
+  const christmasTree = new THREE.Group();
+  const foliageMat = new THREE.MeshStandardMaterial({
+    color: 0x0b4a2f,
+    roughness: 0.65,
+    emissive: 0x052618,
+    emissiveIntensity: 0.45,
+  });
+  const redMat = new THREE.MeshBasicMaterial({ color: 0xff4b3e });
+  const bulbGeo = new THREE.SphereGeometry(0.24, 8, 8);
+
+  const tiers = [
+    { r: 5.8, h: 8.0, y: 6.0 },
+    { r: 4.5, h: 6.8, y: 10.6 },
+    { r: 3.1, h: 5.4, y: 14.6 },
+    { r: 1.8, h: 4.0, y: 17.8 },
+  ];
+  tiers.forEach((tier, idx) => {
+    const cone = new THREE.Mesh(new THREE.ConeGeometry(tier.r, tier.h, 12), foliageMat);
+    cone.position.y = tier.y;
+    christmasTree.add(cone);
+    const count = 10 - idx * 2;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * Math.PI * 2 + idx * 0.4;
+      const bulb = new THREE.Mesh(bulbGeo, i % 2 === 0 ? goldBasicMat : redMat);
+      bulb.position.set(
+        Math.cos(a) * tier.r * 0.88,
+        tier.y - tier.h * 0.36,
+        Math.sin(a) * tier.r * 0.88
+      );
+      christmasTree.add(bulb);
+    }
+  });
+  const star = new THREE.Mesh(
+    new THREE.OctahedronGeometry(1.05, 0),
+    new THREE.MeshBasicMaterial({ color: 0xffe49e })
+  );
+  star.position.y = 20.6;
+  christmasTree.add(star);
+  christmasTree.position.set(14, groundY, -14);
+  christmasTree.visible = season === 'christmas';
+  group.add(christmasTree);
+
+  // 9. Tropical Palm Trees & Warm Plaza Promenade Lamp Posts
+  const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x142c47, metalness: 0.7 });
+  const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xffd599 });
+
+  for (let i = 0; i < 20; i++) {
+    const a = (i / 20) * Math.PI * 2;
+    const lampR = 32;
+    const lx = Math.cos(a) * lampR;
+    const lz = Math.sin(a) * lampR;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.2, 6), lampPostMat);
+    post.position.set(lx, groundY + 2.1, lz);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.28, 8, 8), lampBulbMat);
+    bulb.position.set(lx, groundY + 4.35, lz);
+    group.add(post, bulb);
+
+    if (i % 2 === 0) {
+      const palm = buildTropicalPalm();
+      const palmR = 38 + (i % 3) * 14;
+      palm.position.set(Math.cos(a + 0.15) * palmR, groundY, Math.sin(a + 0.15) * palmR);
+      group.add(palm);
+    }
+  }
+
+  return { group, ferrisWheel, christmasTree, textures };
+}
