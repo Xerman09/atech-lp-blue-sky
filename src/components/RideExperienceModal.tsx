@@ -900,36 +900,82 @@ export function RideExperienceModal({
         }
       };
     } else if (rideId === 'drop-tower') {
-      // 23-meter illuminated Drop Tower mast
+      // Engineered 23-meter steel lattice Drop Tower in the open central plaza
+      const towerOrigin = new THREE.Vector3(0, 0, -2.5);
       const towerMat = new THREE.MeshStandardMaterial({
         color: 0x163963,
         metalness: 0.85,
         roughness: 0.25,
       });
-      const tower = new THREE.Mesh(new THREE.CylinderGeometry(1.1, 1.35, 32, 12), towerMat);
-      tower.position.set(0, 16, -2.5);
-      scene.add(tower);
+      const crimsonMat = new THREE.MeshStandardMaterial({
+        color: 0xb6240e,
+        metalness: 0.72,
+        roughness: 0.25,
+      });
+      const goldMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
+      const chromeMat = new THREE.MeshStandardMaterial({
+        color: 0xdce7f5,
+        metalness: 0.9,
+        roughness: 0.15,
+      });
 
-      // Height marker LED rings every 4m
-      const ringMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
+      const towerGroup = new THREE.Group();
+      towerGroup.position.copy(towerOrigin);
+      scene.add(towerGroup);
+
+      // 4-column steel lattice mast + horizontal braces + glowing height rings
+      const mastHeight = 30;
+      const colGeo = new THREE.CylinderGeometry(0.18, 0.22, mastHeight, 8);
+      for (const [cx, cz] of [
+        [-1.1, -1.1],
+        [1.1, -1.1],
+        [-1.1, 1.1],
+        [1.1, 1.1],
+      ]) {
+        const col = new THREE.Mesh(colGeo, towerMat);
+        col.position.set(cx, mastHeight / 2, cz);
+        towerGroup.add(col);
+      }
+
+      // Central hydraulic core & crimson crown topper
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, mastHeight, 12), towerMat);
+      core.position.y = mastHeight / 2;
+      const crown = new THREE.Mesh(new THREE.ConeGeometry(2.0, 3.2, 8), crimsonMat);
+      crown.position.y = mastHeight + 1.6;
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), goldMat);
+      beacon.position.y = mastHeight + 3.4;
+      towerGroup.add(core, crown, beacon);
+
       for (let y = 4; y <= 28; y += 4) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.5, 0.09, 8, 24), ringMat);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.08, 8, 24), goldMat);
         ring.rotation.x = Math.PI / 2;
-        ring.position.set(0, y, -2.5);
-        scene.add(ring);
+        ring.position.y = y;
+        towerGroup.add(ring);
       }
 
-      // Surrounding twilight plaza lights
-      const lightMat = new THREE.MeshBasicMaterial({ color: 0x81a9dd });
-      for (let i = 0; i < 20; i++) {
-        const a = (i / 20) * Math.PI * 2;
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.8, 3 + (i % 4), 0.8), lightMat);
-        post.position.set(Math.cos(a) * 24, 1.5, Math.sin(a) * 24);
-        scene.add(post);
-      }
+      // First-person drop carriage (safety harness bars + footrest visible in lower periphery)
+      const carriage = new THREE.Group();
+      const seatFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 1.4), crimsonMat);
+      seatFrame.position.set(0, -0.95, 0.3);
+      const leftShoulderBar = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.05, 0.05, 1.1, 8),
+        chromeMat
+      );
+      leftShoulderBar.position.set(-0.62, -0.35, 0.65);
+      leftShoulderBar.rotation.x = 0.28;
+      const rightShoulderBar = leftShoulderBar.clone();
+      rightShoulderBar.position.x = 0.62;
+      const lapCross = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.045, 0.045, 1.32, 8),
+        chromeMat
+      );
+      lapCross.rotation.z = Math.PI / 2;
+      lapCross.position.set(0, -0.68, 0.85);
+      carriage.add(seatFrame, leftShoulderBar, rightShoulderBar, lapCross);
+      scene.add(carriage);
 
       let phase: 'climb' | 'hold' | 'drop' | 'bounce' = 'climb';
-      let height = 2;
+      let height = 3.0;
       let velocity = 0;
       let holdTimer = 0;
 
@@ -943,7 +989,7 @@ export function RideExperienceModal({
 
         if (!pausedRef.current) {
           if (phase === 'climb') {
-            height += dt * 4.5;
+            height += dt * 4.4;
             if (height >= 23) {
               height = 23;
               phase = 'hold';
@@ -956,12 +1002,12 @@ export function RideExperienceModal({
               velocity = 0;
             }
           } else if (phase === 'drop') {
-            velocity += dt * 38;
+            velocity += dt * 36;
             height -= velocity * dt;
-            if (height <= 2.2) {
-              height = 2.2;
+            if (height <= 2.5) {
+              height = 2.5;
               phase = 'bounce';
-              holdTimer = 1.4;
+              holdTimer = 1.5;
               velocity = 0;
             }
           } else {
@@ -970,13 +1016,20 @@ export function RideExperienceModal({
           }
         }
 
-        camera.position.set(0, height, 1.2);
-        const pitchDown = phase === 'drop' ? -6 : -3;
+        // Rider faces south-east over the Blue Sky plaza, entrance arch & St. Vincent Ferrer horizon
+        carriage.position.set(0, height, 0.4);
+        camera.position.set(0, height + 0.12, 0.4);
+        camera.up.set(0, 1, 0);
+        const pitchDown = phase === 'drop' ? -8 : -4;
         camera.lookAt(
-          lookOffsetRef.current.x * 10,
-          Math.max(0.5, height + pitchDown + lookOffsetRef.current.y * 5),
-          22
+          10 + lookOffsetRef.current.x * 16,
+          Math.max(1.0, height + pitchDown + lookOffsetRef.current.y * 7),
+          28
         );
+
+        if (parkWorld) {
+          parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+        }
 
         if (elapsed - lastHudTick > 0.06) {
           lastHudTick = elapsed;
@@ -1000,53 +1053,131 @@ export function RideExperienceModal({
         }
       };
     } else if (rideId === 'ferris-wheel') {
-      // Panorama from inside a 50m Ferris Wheel gondola
-      const radius = 23;
+      // Hide the distant background Ferris Wheel so there's only one 50m Giant Ferris Wheel in the park
+      if (parkWorld && parkWorld.ferrisWheel.parent) {
+        parkWorld.ferrisWheel.parent.visible = false;
+      }
+
+      // Authentic 50m Giant Ferris Wheel towering at the center of Blue Sky Theme Park
+      const radius = 22;
       const centerY = 27;
 
       const rimMat = new THREE.MeshStandardMaterial({
         color: 0xe6f0ff,
-        metalness: 0.75,
-        roughness: 0.25,
+        metalness: 0.78,
+        roughness: 0.22,
         emissive: 0x1a4478,
-        emissiveIntensity: 0.4,
+        emissiveIntensity: 0.5,
       });
-      const rim = new THREE.Mesh(new THREE.TorusGeometry(radius, 0.35, 10, 48), rimMat);
-      rim.position.set(0, centerY, -2.5);
-      scene.add(rim);
-
-      // Glowing city/park horizon skyline lights
-      const buildingMat = new THREE.MeshStandardMaterial({
-        color: 0x0a2545,
-        emissive: 0x081a33,
-        roughness: 0.5,
+      const goldMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
+      const spokeMat = new THREE.MeshStandardMaterial({
+        color: 0x81a9dd,
+        metalness: 0.7,
+        roughness: 0.28,
       });
-      const glowMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
-      for (let i = 0; i < 36; i++) {
-        const a = (i / 36) * Math.PI * 2;
-        const dist = 36 + (i % 4) * 14;
-        const h = 4 + (i % 5) * 3;
-        const bldg = new THREE.Mesh(new THREE.BoxGeometry(4, h, 4), buildingMat);
-        bldg.position.set(Math.cos(a) * dist, h / 2, Math.sin(a) * dist);
-        scene.add(bldg);
+      const legMat = new THREE.MeshStandardMaterial({
+        color: 0x0f2a4a,
+        metalness: 0.8,
+        roughness: 0.35,
+      });
 
-        const light = new THREE.Mesh(new THREE.SphereGeometry(0.4, 8, 8), glowMat);
-        light.position.set(Math.cos(a) * dist, h + 0.6, Math.sin(a) * dist);
-        scene.add(light);
+      const wheelGroup = new THREE.Group();
+      wheelGroup.position.set(0, centerY, -3.2);
+      scene.add(wheelGroup);
+
+      // Dual illuminated rims + golden inner ring
+      const rimGeo = new THREE.TorusGeometry(radius, 0.34, 10, 48);
+      const frontRim = new THREE.Mesh(rimGeo, rimMat);
+      frontRim.position.z = 1.6;
+      const backRim = new THREE.Mesh(rimGeo, rimMat);
+      backRim.position.z = -1.6;
+      const innerRing = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.62, 0.16, 8, 36), goldMat);
+      wheelGroup.add(frontRim, backRim, innerRing);
+
+      // 16 radial steel spokes + 15 neighboring upright illuminated passenger gondolas
+      const spokeCount = 16;
+      const spokeGeo = new THREE.CylinderGeometry(0.09, 0.09, radius * 2, 6);
+      const cabGeo = new THREE.BoxGeometry(1.7, 1.9, 2.2);
+      const cabMat = new THREE.MeshStandardMaterial({
+        color: 0xffdcc1,
+        emissive: 0xf3a257,
+        emissiveIntensity: 0.7,
+        roughness: 0.3,
+      });
+      const neighboringCabs: THREE.Mesh[] = [];
+      for (let i = 0; i < spokeCount; i++) {
+        const a = (i / spokeCount) * Math.PI * 2;
+        const spoke = new THREE.Mesh(spokeGeo, spokeMat);
+        spoke.rotation.z = a;
+        wheelGroup.add(spoke);
+
+        // Skip slot 0 (that's the rider's own panoramic gondola!)
+        if (i > 0) {
+          const cab = new THREE.Mesh(cabGeo, cabMat);
+          cab.position.set(Math.cos(a) * radius, Math.sin(a) * radius, 0);
+          wheelGroup.add(cab);
+          neighboringCabs.push(cab);
+        }
       }
 
-      let theta = Math.PI * 0.15;
+      // Giant A-frame Ferris Wheel support legs down to the ground plaza
+      const legGeo = new THREE.CylinderGeometry(0.55, 0.85, 31, 8);
+      for (const [lx, lz, rotZ] of [
+        [-7.5, -0.5, 0.24],
+        [7.5, -0.5, -0.24],
+        [-7.5, -5.9, 0.24],
+        [7.5, -5.9, -0.24],
+      ]) {
+        const leg = new THREE.Mesh(legGeo, legMat);
+        leg.position.set(lx, 13.5, lz);
+        leg.rotation.z = rotZ;
+        scene.add(leg);
+      }
+
+      // Rider's Panoramic Glass Gondola Cabin Frame (low sill + sleek corner posts, wide-open view!)
+      const riderCabin = new THREE.Group();
+      const cabinFloorMat = new THREE.MeshStandardMaterial({ color: 0x0d233d, roughness: 0.6 });
+      const cabinTrimMat = new THREE.MeshStandardMaterial({
+        color: 0xf3a257,
+        metalness: 0.85,
+        roughness: 0.2,
+      });
+      const floor = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 2.2), cabinFloorMat);
+      floor.position.set(0, -1.15, 0);
+      const frontSill = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.42, 0.12), cabinFloorMat);
+      frontSill.position.set(0, -0.92, 1.05);
+      const frontRail = new THREE.Mesh(new THREE.BoxGeometry(2.46, 0.08, 0.16), cabinTrimMat);
+      frontRail.position.set(0, -0.68, 1.05);
+      const leftPost = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 2.2, 8), cabinTrimMat);
+      leftPost.position.set(-1.15, 0.0, 1.05);
+      const rightPost = leftPost.clone();
+      rightPost.position.x = 1.15;
+      riderCabin.add(floor, frontSill, frontRail, leftPost, rightPost);
+      scene.add(riderCabin);
+
+      let theta = Math.PI * 0.22;
       updateRide = (dt, elapsed) => {
         if (!pausedRef.current && !actionActiveRef.current) {
-          theta += dt * 0.22;
+          theta += dt * 0.2;
         }
+        wheelGroup.rotation.z = theta;
+        // Keep neighboring gondolas hanging upright as the wheel turns
+        for (const cab of neighboringCabs) {
+          cab.rotation.z = -theta;
+        }
+
         const gx = Math.cos(theta) * radius;
         const gy = centerY + Math.sin(theta) * radius;
-        camera.position.set(gx, gy, 0.5);
+        riderCabin.position.set(gx, gy, -1.6);
+
+        camera.position.set(gx, gy + 0.1, -1.8);
+        camera.up.set(0, 1, 0);
+        // Panoramic view looking out across Blue Sky Theme Park, BYB Metro & St. Vincent Ferrer Statue
+        const panAngle = Math.sin(elapsed * 0.14) * 0.45 + lookOffsetRef.current.x * 1.4;
         camera.lookAt(
-          gx + Math.sin(elapsed * 0.2 + lookOffsetRef.current.x * 2) * 20,
-          gy - 4 + lookOffsetRef.current.y * 8,
-          28
+          gx + Math.sin(panAngle) * 35,
+          gy - 7 + lookOffsetRef.current.y * 12,
+          28 + Math.cos(panAngle) * 18
         );
 
         if (elapsed - lastHudTick > 0.1) {
