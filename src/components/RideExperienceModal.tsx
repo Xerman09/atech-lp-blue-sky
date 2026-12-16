@@ -8,7 +8,8 @@ export type ExperienceRideId =
   | 'snow-world'
   | 'pirate-ship'
   | 'drop-tower'
-  | 'ferris-wheel';
+  | 'ferris-wheel'
+  | 'space-bumpers';
 
 interface RideExperienceModalProps {
   rideId: ExperienceRideId | null;
@@ -73,6 +74,15 @@ const RIDE_LIST: RideMeta[] = [
     tagline: 'Panoramic glass gondola rising 50m above BYB Metro, Bayambang.',
     primaryActionLabel: 'Pause at Peak View',
     primaryActionActiveLabel: 'Resume Rotation',
+  },
+  {
+    id: 'space-bumpers',
+    name: 'Space Bumpers Arena',
+    shortName: 'Space Bumpers',
+    icon: 'sports_motorsports',
+    tagline: 'Drag or use A/D keys to steer your glowing bumper car & slam into rivals!',
+    primaryActionLabel: 'Turbo Bump!',
+    primaryActionActiveLabel: 'Normal Drive',
   },
 ];
 
@@ -349,10 +359,16 @@ export function RideExperienceModal({
     let rafId = 0;
     let lastHudTick = 0;
 
-    // Common twilight or winter atmosphere
+    // Common twilight, winter, or neon Space Bumpers atmosphere
     const isSnowWorld = rideId === 'snow-world';
-    scene.background = new THREE.Color(isSnowWorld ? 0x0b223d : 0x031124);
-    scene.fog = new THREE.FogExp2(isSnowWorld ? 0x0e2a4a : 0x04152c, isSnowWorld ? 0.018 : 0.0085);
+    const isSpaceBumpers = rideId === 'space-bumpers';
+    scene.background = new THREE.Color(
+      isSnowWorld ? 0x0b223d : isSpaceBumpers ? 0x05081a : 0x031124
+    );
+    scene.fog = new THREE.FogExp2(
+      isSnowWorld ? 0x0e2a4a : isSpaceBumpers ? 0x070c24 : 0x04152c,
+      isSnowWorld ? 0.018 : isSpaceBumpers ? 0.014 : 0.0085
+    );
 
     const hemi = new THREE.HemisphereLight(
       isSnowWorld ? 0xd3e4ff : 0x81a9dd,
@@ -379,7 +395,7 @@ export function RideExperienceModal({
       ground.rotation.x = -Math.PI / 2;
       ground.position.y = 0;
       scene.add(ground);
-    } else {
+    } else if (!isSpaceBumpers) {
       const skyTex = createTwilightSkyTexture();
       disposables.push(skyTex);
       const skyDome = new THREE.Mesh(
@@ -1384,6 +1400,278 @@ export function RideExperienceModal({
           });
         }
       };
+    } else if (rideId === 'space-bumpers') {
+      // Enclosed Neon Space Bumpers Arena with 8 bouncing bumper cars + steering
+      const arenaRadius = 20;
+
+      // Glossy metallic conductive bumper-car floor
+      const floor = new THREE.Mesh(
+        new THREE.CircleGeometry(arenaRadius + 0.8, 36),
+        new THREE.MeshStandardMaterial({
+          color: 0x0d152e,
+          metalness: 0.72,
+          roughness: 0.28,
+        })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      scene.add(floor);
+
+      // Glowing concentric neon arena rings on the floor & ceiling
+      const cyanMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+      const magentaMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e });
+      const goldNeonMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
+
+      const outerWall = new THREE.Mesh(
+        new THREE.CylinderGeometry(arenaRadius, arenaRadius, 2.2, 32, 1, true),
+        new THREE.MeshStandardMaterial({
+          color: 0x101d3b,
+          emissive: 0x0a1430,
+          side: THREE.DoubleSide,
+          roughness: 0.4,
+        })
+      );
+      outerWall.position.y = 1.1;
+      scene.add(outerWall);
+
+      const wallRail = new THREE.Mesh(new THREE.TorusGeometry(arenaRadius - 0.1, 0.18, 8, 48), cyanMat);
+      wallRail.rotation.x = Math.PI / 2;
+      wallRail.position.y = 1.1;
+      const floorRing = new THREE.Mesh(new THREE.TorusGeometry(10, 0.1, 8, 36), magentaMat);
+      floorRing.rotation.x = Math.PI / 2;
+      floorRing.position.y = 0.06;
+      const ceilingRing1 = new THREE.Mesh(new THREE.TorusGeometry(14, 0.16, 8, 36), goldNeonMat);
+      ceilingRing1.rotation.x = Math.PI / 2;
+      ceilingRing1.position.y = 9.5;
+      const ceilingRing2 = new THREE.Mesh(new THREE.TorusGeometry(7, 0.14, 8, 32), cyanMat);
+      ceilingRing2.rotation.x = Math.PI / 2;
+      ceilingRing2.position.y = 10.2;
+      scene.add(wallRail, floorRing, ceilingRing1, ceilingRing2);
+
+      // Helper to build a sleek neon Space Bumper Car with a 3D rider & antenna pole
+      const rubberMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b89c, roughness: 0.7 });
+      const poleMat = new THREE.MeshStandardMaterial({ color: 0xdce7f5, metalness: 0.9, roughness: 0.2 });
+
+      const buildBumperCar = (bodyHex: number, neonHex: number, isPlayer: boolean) => {
+        const g = new THREE.Group();
+        const bodyMat = new THREE.MeshStandardMaterial({
+          color: bodyHex,
+          emissive: bodyHex,
+          emissiveIntensity: 0.25,
+          metalness: 0.65,
+          roughness: 0.25,
+        });
+        const neonMat = new THREE.MeshBasicMaterial({ color: neonHex });
+
+        // Thick rubber bumper ring + neon underglow strip
+        const bumper = new THREE.Mesh(new THREE.TorusGeometry(1.18, 0.26, 10, 20), rubberMat);
+        bumper.rotation.x = Math.PI / 2;
+        bumper.position.y = 0.34;
+        const underRing = new THREE.Mesh(new THREE.TorusGeometry(1.12, 0.08, 8, 20), neonMat);
+        underRing.rotation.x = Math.PI / 2;
+        underRing.position.y = 0.56;
+
+        // Sculpted saucer chassis + front headlights
+        const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.05, 0.52, 16), bodyMat);
+        shell.position.y = 0.58;
+        const headlight = new THREE.Mesh(
+          new THREE.BoxGeometry(0.65, 0.14, 0.12),
+          new THREE.MeshBasicMaterial({ color: 0xffffff })
+        );
+        headlight.position.set(0, 0.68, 1.02);
+
+        // Conductive power pole reaching toward the electrified starlight ceiling
+        const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 7.8, 6), poleMat);
+        pole.position.set(0, 4.4, -0.78);
+        const sparkTip = new THREE.Mesh(new THREE.SphereGeometry(0.14, 8, 8), neonMat);
+        sparkTip.position.set(0, 8.3, -0.78);
+
+        g.add(bumper, underRing, shell, headlight, pole, sparkTip);
+
+        if (!isPlayer) {
+          // 3D rider inside AI bumper car
+          const torso = new THREE.Mesh(
+            new THREE.BoxGeometry(0.46, 0.52, 0.3),
+            new THREE.MeshStandardMaterial({ color: neonHex, roughness: 0.6 })
+          );
+          torso.position.set(0, 1.02, -0.08);
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 10), skinMat);
+          head.position.set(0, 1.46, -0.08);
+          g.add(torso, head);
+        } else {
+          // Player's glowing steering wheel visible in front!
+          const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.04, 8, 16), neonMat);
+          wheel.position.set(0, 1.02, 0.58);
+          wheel.rotation.x = -0.5;
+          g.add(wheel);
+        }
+        return g;
+      };
+
+      interface BumperEntity {
+        mesh: THREE.Group;
+        pos: THREE.Vector2;
+        vel: THREE.Vector2;
+        heading: number;
+        isPlayer: boolean;
+      }
+
+      const palette: [number, number][] = [
+        [0xb6240e, 0xf3a257], // Player: Crimson & Gold
+        [0x0284c7, 0x38bdf8],
+        [0x7c3aed, 0xc084fc],
+        [0x059669, 0x34d399],
+        [0xd97706, 0xfbbf24],
+        [0xe11d48, 0xfb7185],
+        [0x2563eb, 0x60a5fa],
+        [0x0d9488, 0x2dd4bf],
+      ];
+
+      const entities: BumperEntity[] = palette.map(([bodyHex, neonHex], idx) => {
+        const isPlayer = idx === 0;
+        const mesh = buildBumperCar(bodyHex, neonHex, isPlayer);
+        const angle = (idx / palette.length) * Math.PI * 2;
+        const r = isPlayer ? 0 : 9.5 + (idx % 2) * 4;
+        const pos = new THREE.Vector2(Math.cos(angle) * r, Math.sin(angle) * r);
+        const vel = isPlayer
+          ? new THREE.Vector2(0, 5.5)
+          : new THREE.Vector2(Math.cos(angle + 1.8) * 6.5, Math.sin(angle + 1.8) * 6.5);
+        mesh.position.set(pos.x, 0, pos.y);
+        scene.add(mesh);
+        return { mesh, pos, vel, heading: Math.atan2(vel.x, vel.y), isPlayer };
+      });
+
+      const keysDown = new Set<string>();
+      const onKey = (e: KeyboardEvent) => {
+        if (e.type === 'keydown') keysDown.add(e.key.toLowerCase());
+        else keysDown.delete(e.key.toLowerCase());
+      };
+      window.addEventListener('keydown', onKey);
+      window.addEventListener('keyup', onKey);
+
+      let bumpCount = 0;
+      let bumpShake = 0;
+
+      updateRide = (dt, elapsed) => {
+        if (!pausedRef.current) {
+          const player = entities[0];
+          // Steer player via A/D, ArrowLeft/ArrowRight, or horizontal drag offset
+          let steer = -lookOffsetRef.current.x * 1.6;
+          if (keysDown.has('a') || keysDown.has('arrowleft')) steer += 2.6;
+          if (keysDown.has('d') || keysDown.has('arrowright')) steer -= 2.6;
+          player.heading += steer * dt;
+
+          const driveSpeed = actionActiveRef.current ? 15.5 : 8.8;
+          const desiredVx = Math.sin(player.heading) * driveSpeed;
+          const desiredVz = Math.cos(player.heading) * driveSpeed;
+          player.vel.x = THREE.MathUtils.lerp(player.vel.x, desiredVx, dt * 3.5);
+          player.vel.y = THREE.MathUtils.lerp(player.vel.y, desiredVz, dt * 3.5);
+
+          // Move all bumper cars & bounce off circular arena wall
+          for (const e of entities) {
+            if (!e.isPlayer) {
+              // Gentle curving AI drift toward the center
+              const drift = Math.sin(elapsed * 0.9 + e.pos.x * 0.2) * 1.4;
+              const spd = e.vel.length();
+              const ang = Math.atan2(e.vel.x, e.vel.y) + drift * dt;
+              const targetSpd = 6.5;
+              const nextSpd = THREE.MathUtils.lerp(spd, targetSpd, dt * 1.5);
+              e.vel.set(Math.sin(ang) * nextSpd, Math.cos(ang) * nextSpd);
+            }
+
+            e.pos.addScaledVector(e.vel, dt);
+
+            const dist = e.pos.length();
+            if (dist > arenaRadius - 1.5) {
+              const normal = e.pos.clone().normalize();
+              e.pos.copy(normal.clone().multiplyScalar(arenaRadius - 1.5));
+              const dot = e.vel.dot(normal);
+              e.vel.addScaledVector(normal, -1.85 * dot);
+              if (e.isPlayer) {
+                bumpShake = 0.25;
+                e.heading = Math.atan2(e.vel.x, e.vel.y);
+              }
+            }
+          }
+
+          // Elastic car-to-car bumper collisions!
+          const minDist = 2.65;
+          for (let i = 0; i < entities.length; i++) {
+            for (let j = i + 1; j < entities.length; j++) {
+              const a = entities[i];
+              const b = entities[j];
+              const delta = b.pos.clone().sub(a.pos);
+              const d = delta.length();
+              if (d > 0.001 && d < minDist) {
+                const n = delta.divideScalar(d);
+                const overlap = (minDist - d) * 0.55;
+                a.pos.addScaledVector(n, -overlap);
+                b.pos.addScaledVector(n, overlap);
+
+                const relVel = b.vel.clone().sub(a.vel);
+                const sep = relVel.dot(n);
+                if (sep < 0) {
+                  const impulse = -1.7 * sep;
+                  a.vel.addScaledVector(n, -impulse * 0.5);
+                  b.vel.addScaledVector(n, impulse * 0.5);
+                  if (a.isPlayer || b.isPlayer) {
+                    bumpCount += 1;
+                    bumpShake = 0.35;
+                  }
+                }
+              }
+            }
+          }
+
+          for (const e of entities) {
+            e.mesh.position.set(e.pos.x, 0, e.pos.y);
+            if (!e.isPlayer && e.vel.lengthSq() > 0.2) {
+              e.heading = Math.atan2(e.vel.x, e.vel.y);
+            }
+            e.mesh.rotation.y = e.heading;
+          }
+        }
+
+        bumpShake = Math.max(0, bumpShake - dt * 1.4);
+        const p = entities[0];
+        const joltX = Math.sin(elapsed * 55) * bumpShake * 0.35;
+        const joltY = Math.cos(elapsed * 48) * bumpShake * 0.2;
+
+        // First-person Space Bumper cockpit camera looking over the glowing steering wheel
+        camera.position.set(
+          p.pos.x - Math.sin(p.heading) * 0.25 + joltX,
+          1.45 + joltY,
+          p.pos.y - Math.cos(p.heading) * 0.25
+        );
+        camera.up.set(0, 1, 0);
+        camera.lookAt(
+          p.pos.x + Math.sin(p.heading) * 14,
+          1.15 + lookOffsetRef.current.y * 3,
+          p.pos.y + Math.cos(p.heading) * 14
+        );
+
+        if (elapsed - lastHudTick > 0.08) {
+          lastHudTick = elapsed;
+          const kmh = Math.round(p.vel.length() * 2.4);
+          setHud({
+            label1: 'Speed',
+            val1: `${kmh} km/h`,
+            label2: 'Bumps',
+            val2: `${bumpCount}`,
+            label3: 'Arena',
+            val3: actionActiveRef.current ? 'TURBO!' : 'NEON LIVE',
+          });
+        }
+      };
+
+      // Clean up keyboard listeners on unmount
+      const origCleanup = disposables;
+      void origCleanup;
+      // Attach cleanup via a small helper tracked on scene userData
+      scene.userData.cleanupKeys = () => {
+        window.removeEventListener('keydown', onKey);
+        window.removeEventListener('keyup', onKey);
+      };
     }
 
     const onResize = () => {
@@ -1406,6 +1694,9 @@ export function RideExperienceModal({
     return () => {
       cancelAnimationFrame(rafId);
       window.removeEventListener('resize', onResize);
+      if (typeof scene.userData.cleanupKeys === 'function') {
+        scene.userData.cleanupKeys();
+      }
       disposables.forEach((t) => t.dispose());
       renderer.dispose();
       if (renderer.domElement.parentNode === host) {

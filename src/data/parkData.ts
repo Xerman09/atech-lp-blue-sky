@@ -82,6 +82,21 @@ export const RIDES: RideItem[] = [
       highlight: '40-Seat Galleon Swing',
     },
   },
+  {
+    id: 'space-bumpers',
+    name: 'Space Bumpers',
+    category: 'family',
+    badge: 'Family Fun',
+    badgeStyle: 'tertiary',
+    description:
+      'Pilot your own neon-lit bumper craft inside our starlight arena—dodge, drift, and bump friends of all ages.',
+    image: '/images/ride-bumpers.jpg',
+    alt: 'Illuminated neon Space Bumpers attraction at night',
+    specs: {
+      intensity: 'All Ages · Neon Arena',
+      highlight: 'Interactive Bumper Cars',
+    },
+  },
 ];
 
 export const PASS_OPTIONS: PassOption[] = [
