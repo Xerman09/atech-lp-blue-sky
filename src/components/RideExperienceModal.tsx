@@ -555,7 +555,8 @@ export function RideExperienceModal({
         const up = frames.ups[idx];
         const tan = frames.tangents[idx];
 
-        basis.makeBasis(right, up, tan);
+        const left = right.clone().negate();
+        basis.makeBasis(left, up, tan);
 
         dummy.position.copy(pos).addScaledVector(up, -0.18);
         dummy.quaternion.setFromRotationMatrix(basis);
@@ -640,8 +641,9 @@ export function RideExperienceModal({
         const f = sampleFrame(progress);
         const ahead = sampleFrame(progress + 0.028);
 
-        // Position & bank the front coaster car cockpit cleanly below the rider's sightline
-        cockpitMatrix.makeBasis(f.right, f.up, f.tan);
+        // Proper right-handed basis (left x up = +tan, det = +1)
+        const left = f.right.clone().negate();
+        cockpitMatrix.makeBasis(left, f.up, f.tan);
         cockpit.position.copy(f.pos).addScaledVector(f.up, 1.28);
         cockpit.quaternion.setFromRotationMatrix(cockpitMatrix);
 
