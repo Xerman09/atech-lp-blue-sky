@@ -9,7 +9,8 @@ export type ExperienceRideId =
   | 'pirate-ship'
   | 'drop-tower'
   | 'ferris-wheel'
-  | 'space-bumpers';
+  | 'space-bumpers'
+  | 'grand-carousel';
 
 interface RideExperienceModalProps {
   rideId: ExperienceRideId | null;
@@ -83,6 +84,15 @@ const RIDE_LIST: RideMeta[] = [
     tagline: 'Drag or use A/D keys to steer your glowing bumper car & slam into rivals!',
     primaryActionLabel: 'Turbo Bump!',
     primaryActionActiveLabel: 'Normal Drive',
+  },
+  {
+    id: 'grand-carousel',
+    name: 'The Grand Carousel',
+    shortName: 'Carousel',
+    icon: 'festival',
+    tagline: 'Ride a galloping golden-bridled horse beneath our twinkling twilight canopy.',
+    primaryActionLabel: 'Fast Gallop (2×)',
+    primaryActionActiveLabel: 'Gentle Waltz (1×)',
   },
 ];
 
@@ -1671,6 +1681,212 @@ export function RideExperienceModal({
       scene.userData.cleanupKeys = () => {
         window.removeEventListener('keydown', onKey);
         window.removeEventListener('keyup', onKey);
+      };
+    } else if (rideId === 'grand-carousel') {
+      // Illuminated Royal Grand Carousel right in the central Blue Sky plaza
+      const carouselGroup = new THREE.Group();
+      carouselGroup.position.set(0, 0, 0);
+      scene.add(carouselGroup);
+
+      const woodMat = new THREE.MeshStandardMaterial({
+        color: 0x6b3b1e,
+        roughness: 0.55,
+        metalness: 0.15,
+      });
+      const brassMat = new THREE.MeshStandardMaterial({
+        color: 0xf3a257,
+        emissive: 0x6b3a08,
+        emissiveIntensity: 0.45,
+        metalness: 0.88,
+        roughness: 0.18,
+      });
+      const crimsonMat = new THREE.MeshStandardMaterial({
+        color: 0xb6240e,
+        emissive: 0x3b0800,
+        emissiveIntensity: 0.35,
+        roughness: 0.45,
+      });
+      const navyMat = new THREE.MeshStandardMaterial({
+        color: 0x0a3d6b,
+        emissive: 0x051c36,
+        emissiveIntensity: 0.35,
+        roughness: 0.45,
+      });
+      const bulbMat = new THREE.MeshBasicMaterial({ color: 0xffe4a3 });
+
+      // Polished wooden turntable platform & outer brass step ring
+      const deckRadius = 9.5;
+      const turntable = new THREE.Mesh(
+        new THREE.CylinderGeometry(deckRadius, deckRadius + 0.4, 0.75, 32),
+        woodMat
+      );
+      turntable.position.y = 0.375;
+      const deckTrim = new THREE.Mesh(new THREE.TorusGeometry(deckRadius, 0.14, 8, 36), brassMat);
+      deckTrim.rotation.x = Math.PI / 2;
+      deckTrim.position.y = 0.76;
+      carouselGroup.add(turntable, deckTrim);
+
+      // Central illuminated mirror & gold music column
+      const centerCol = new THREE.Mesh(new THREE.CylinderGeometry(2.0, 2.3, 6.2, 16), brassMat);
+      centerCol.position.y = 3.6;
+      const centerGlow = new THREE.Mesh(new THREE.TorusGeometry(2.15, 0.12, 8, 24), bulbMat);
+      centerGlow.rotation.x = Math.PI / 2;
+      centerGlow.position.y = 4.2;
+      carouselGroup.add(centerCol, centerGlow);
+
+      // Ornate royal canopy dome + fascia valence + 24 twinkling perimeter bulbs
+      const canopy = new THREE.Mesh(new THREE.ConeGeometry(deckRadius + 0.5, 4.2, 24), crimsonMat);
+      canopy.position.y = 8.4;
+      const fascia = new THREE.Mesh(
+        new THREE.CylinderGeometry(deckRadius + 0.45, deckRadius + 0.45, 0.9, 24, 1, true),
+        navyMat
+      );
+      fascia.position.y = 6.0;
+      const spire = new THREE.Mesh(new THREE.SphereGeometry(0.65, 12, 12), bulbMat);
+      spire.position.y = 10.8;
+      carouselGroup.add(canopy, fascia, spire);
+
+      const bulbGeo = new THREE.SphereGeometry(0.16, 8, 8);
+      for (let i = 0; i < 24; i++) {
+        const a = (i / 24) * Math.PI * 2;
+        const b = new THREE.Mesh(bulbGeo, bulbMat);
+        b.position.set(Math.cos(a) * (deckRadius + 0.5), 5.6, Math.sin(a) * (deckRadius + 0.5));
+        carouselGroup.add(b);
+      }
+
+      // 12 sculpted galloping carousel horses on brass poles (with riders on neighboring horses!)
+      const horsePalette = [0xf8fafc, 0xfde68a, 0xd6b48c, 0xe2e8f0];
+      const saddleMat = new THREE.MeshStandardMaterial({ color: 0xb6240e, roughness: 0.45 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b89c, roughness: 0.7 });
+      const riderColors = [0x38bdf8, 0xf43f5e, 0x34d399, 0xfbbf24, 0xa78bfa];
+      const poleGeo = new THREE.CylinderGeometry(0.055, 0.055, 5.4, 8);
+      const bodyGeo = new THREE.BoxGeometry(0.56, 0.62, 1.45);
+      const neckGeo = new THREE.BoxGeometry(0.34, 0.75, 0.38);
+      const headGeo = new THREE.BoxGeometry(0.32, 0.34, 0.62);
+      const legGeo = new THREE.CylinderGeometry(0.06, 0.05, 0.85, 6);
+
+      interface HorseEntry {
+        group: THREE.Group;
+        phase: number;
+        baseY: number;
+      }
+      const horses: HorseEntry[] = [];
+      let riderHorse: THREE.Group | null = null;
+
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const r = i % 2 === 0 ? 7.4 : 5.6;
+
+        // Brass vertical pole
+        const pole = new THREE.Mesh(poleGeo, brassMat);
+        pole.position.set(Math.cos(a) * r, 3.3, Math.sin(a) * r);
+        carouselGroup.add(pole);
+
+        // Sculpted horse aligned tangentially along carousel rotation
+        const hGroup = new THREE.Group();
+        const hMat = new THREE.MeshStandardMaterial({
+          color: horsePalette[i % horsePalette.length],
+          roughness: 0.35,
+          metalness: 0.15,
+        });
+
+        const hBody = new THREE.Mesh(bodyGeo, hMat);
+        const hSaddle = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.16, 0.56), saddleMat);
+        hSaddle.position.y = 0.32;
+        const hNeck = new THREE.Mesh(neckGeo, hMat);
+        hNeck.position.set(0, 0.52, 0.58);
+        hNeck.rotation.x = 0.32;
+        const hHead = new THREE.Mesh(headGeo, hMat);
+        hHead.position.set(0, 0.88, 0.85);
+        hHead.rotation.x = 0.25;
+
+        const legFL = new THREE.Mesh(legGeo, hMat);
+        legFL.position.set(-0.18, -0.58, 0.45);
+        legFL.rotation.x = -0.35;
+        const legFR = legFL.clone();
+        legFR.position.x = 0.18;
+        const legBL = new THREE.Mesh(legGeo, hMat);
+        legBL.position.set(-0.18, -0.58, -0.45);
+        legBL.rotation.x = 0.3;
+        const legBR = legBL.clone();
+        legBR.position.x = 0.18;
+
+        hGroup.add(hBody, hSaddle, hNeck, hHead, legFL, legFR, legBL, legBR);
+
+        if (i === 0) {
+          riderHorse = hGroup;
+        } else if (i % 2 === 1) {
+          // Lively 3D rider on neighboring horses
+          const guest = new THREE.Group();
+          const torso = new THREE.Mesh(
+            new THREE.BoxGeometry(0.42, 0.54, 0.26),
+            new THREE.MeshStandardMaterial({
+              color: riderColors[i % riderColors.length],
+              roughness: 0.55,
+            })
+          );
+          torso.position.set(0, 0.68, -0.05);
+          const head = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), skinMat);
+          head.position.set(0, 1.12, -0.05);
+          guest.add(torso, head);
+          hGroup.add(guest);
+        }
+
+        hGroup.position.set(Math.cos(a) * r, 2.2, Math.sin(a) * r);
+        hGroup.rotation.y = -a;
+        carouselGroup.add(hGroup);
+        horses.push({ group: hGroup, phase: i * 0.85, baseY: 2.2 });
+      }
+
+      let rotAngle = 0;
+      const horseEye = new THREE.Vector3();
+      const horseLook = new THREE.Vector3();
+
+      updateRide = (dt, elapsed) => {
+        const speedMult = actionActiveRef.current ? 2.0 : 1.0;
+        if (!pausedRef.current) {
+          rotAngle += dt * 0.42 * speedMult;
+          carouselGroup.rotation.y = rotAngle;
+
+          for (const h of horses) {
+            h.group.position.y = h.baseY + Math.sin(elapsed * 2.4 * speedMult + h.phase) * 0.48;
+          }
+        }
+
+        if (riderHorse) {
+          carouselGroup.updateMatrixWorld(true);
+          // First-person rider POV on Horse #1 looking over the horse's head & brass pole!
+          horseEye.set(0, 1.25, -0.2);
+          riderHorse.localToWorld(horseEye);
+
+          horseLook.set(
+            lookOffsetRef.current.x * 12,
+            0.95 + lookOffsetRef.current.y * 5,
+            14
+          );
+          riderHorse.localToWorld(horseLook);
+
+          camera.position.copy(horseEye);
+          camera.up.set(0, 1, 0);
+          camera.lookAt(horseLook);
+        }
+
+        if (parkWorld) {
+          parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+        }
+
+        if (elapsed - lastHudTick > 0.1) {
+          lastHudTick = elapsed;
+          const rpm = (4.0 * speedMult).toFixed(1);
+          setHud({
+            label1: 'Rotation',
+            val1: `${rpm} RPM`,
+            label2: 'Tempo',
+            val2: actionActiveRef.current ? 'GALLOP 2×' : 'WALTZ 1×',
+            label3: 'Canopy',
+            val3: 'TWILIGHT',
+          });
+        }
       };
     }
 

@@ -11,6 +11,7 @@ const RIDE_TO_EXPERIENCE: Record<string, ExperienceRideId> = {
   'snow-world': 'snow-world',
   'pirate-ship': 'pirate-ship',
   'space-bumpers': 'space-bumpers',
+  'grand-carousel': 'grand-carousel',
 };
 
 const RIDE_TABS: { id: RideCategory; label: string }[] = [
@@ -72,7 +73,7 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
         </div>
       </div>
 
-      <div id="rides-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-stretch">
+      <div id="rides-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
         {visibleRides.map((ride) => (
           <article
             key={ride.id}

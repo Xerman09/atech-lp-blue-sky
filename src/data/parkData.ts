@@ -97,6 +97,21 @@ export const RIDES: RideItem[] = [
       highlight: 'Interactive Bumper Cars',
     },
   },
+  {
+    id: 'grand-carousel',
+    name: 'Grand Carousel',
+    category: 'family',
+    badge: 'Classic',
+    badgeStyle: 'tertiary',
+    description:
+      'Glide under thousands of warm golden canopy lights aboard hand-painted galloping horses in the heart of BYB Metro.',
+    image: '/images/ride-carousel.jpg',
+    alt: 'Illuminated Grand Carousel glowing at twilight',
+    specs: {
+      intensity: 'All Ages · Classic',
+      highlight: 'Illuminated Royal Canopy',
+    },
+  },
 ];
 
 export const PASS_OPTIONS: PassOption[] = [
