@@ -27,9 +27,10 @@ export default function App() {
 
   return (
     <div className="relative min-h-screen flex flex-col bg-[#031124] text-light-on-surface">
-      {/* Persistent Site-Wide 3D Rollercoaster Background */}
+      {/* Persistent Site-Wide 3D Rollercoaster Background (pauses while 3D simulator modal is open) */}
       <GlobalRollercoasterBackground
         season={season}
+        paused={activeRide !== null}
         onProgressChange={setCoasterProgress}
       />
 

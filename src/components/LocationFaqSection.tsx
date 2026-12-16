@@ -7,7 +7,7 @@ export function LocationFaqSection() {
   return (
     <section
       id="location"
-      className="bg-[#031124]/65 backdrop-blur-md border-t border-white/10"
+      className="bg-[#031124]/85 border-t border-white/10"
     >
       <div className="max-w-7xl mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12">
         <div className="flex flex-col gap-5">
@@ -23,7 +23,7 @@ export function LocationFaqSection() {
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
-            <div className="p-5 rounded-xl bg-white/95 backdrop-blur-xl border border-white/30 shadow-xl flex flex-col gap-2">
+            <div className="p-5 rounded-xl bg-white/95 border border-white/30 shadow-xl flex flex-col gap-2">
               <span className="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">
                 schedule
               </span>
@@ -32,7 +32,7 @@ export function LocationFaqSection() {
                 Friday – Sunday: 4:00 PM – 11:00 PM (Mon–Thu open for private event bookings)
               </p>
             </div>
-            <div className="p-5 rounded-xl bg-white/95 backdrop-blur-xl border border-white/30 shadow-xl flex flex-col gap-2">
+            <div className="p-5 rounded-xl bg-white/95 border border-white/30 shadow-xl flex flex-col gap-2">
               <span className="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">
                 local_parking
               </span>
@@ -41,7 +41,7 @@ export function LocationFaqSection() {
                 Dedicated township parking and BYB Metro food stalls &amp; restaurants on site.
               </p>
             </div>
-            <div className="sm:col-span-2 p-5 rounded-xl bg-white/95 backdrop-blur-xl border border-accent-gold/40 shadow-xl flex items-start gap-3.5">
+            <div className="sm:col-span-2 p-5 rounded-xl bg-white/95 border border-accent-gold/40 shadow-xl flex items-start gap-3.5">
               <span className="material-symbols-outlined text-accent-gold text-headline-md shrink-0 mt-0.5" aria-hidden="true">
                 account_balance
               </span>
@@ -100,7 +100,7 @@ export function LocationFaqSection() {
               return (
                 <div
                   key={faq.question}
-                  className="rounded-xl bg-white/95 backdrop-blur-xl border border-white/30 shadow-xl overflow-hidden transition-colors"
+                  className="rounded-xl bg-white/95 border border-white/30 shadow-xl overflow-hidden transition-colors"
                 >
                   <button
                     type="button"

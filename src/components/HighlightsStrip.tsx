@@ -27,12 +27,12 @@ const HIGHLIGHTS = [
 
 export function HighlightsStrip({ onTryRide }: HighlightsStripProps) {
   return (
-    <section className="relative z-20 bg-[#031124]/55 backdrop-blur-md border-y border-white/10">
+    <section className="relative z-20 bg-[#031124]/80 border-y border-white/10">
       <div className="max-w-7xl mx-auto px-6 py-10 grid grid-cols-1 md:grid-cols-3 gap-6">
         {HIGHLIGHTS.map((item) => (
           <div
             key={item.title}
-            className="group flex items-center justify-between gap-4 p-5 rounded-xl bg-white/90 backdrop-blur-xl border border-white/30 shadow-xl hover:-translate-y-0.5 transition-all duration-surface-enter"
+            className="group flex items-center justify-between gap-4 p-5 rounded-xl bg-white/95 border border-white/30 shadow-xl hover:-translate-y-0.5 transition-all duration-surface-enter"
           >
             <div className="flex items-center gap-4">
               <div

@@ -322,7 +322,7 @@ export function RideExperienceModal({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     renderer.setSize(host.clientWidth, host.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
@@ -386,7 +386,7 @@ export function RideExperienceModal({
     }
 
     // Floating particles (snow or golden park lights)
-    const pCount = isSnowWorld ? 900 : 400;
+    const pCount = isSnowWorld ? 360 : 180;
     const pPos = new Float32Array(pCount * 3);
     for (let i = 0; i < pCount; i++) {
       pPos[i * 3] = (Math.random() - 0.5) * (isSnowWorld ? 70 : 180);
@@ -451,21 +451,21 @@ export function RideExperienceModal({
 
       scene.add(
         new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftPts, true), 360, 0.13, 10, true),
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftPts, true), 190, 0.13, 7, true),
           railMat
         ),
         new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightPts, true), 360, 0.13, 10, true),
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightPts, true), 190, 0.13, 7, true),
           railMat
         ),
         new THREE.Mesh(
-          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spinePts, true), 360, 0.24, 10, true),
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spinePts, true), 190, 0.24, 7, true),
           spineMat
         )
       );
 
       // Instanced steel crossties + track-edge glowing gold LEDs
-      const tieCount = 240;
+      const tieCount = 140;
       const tieGeo = new THREE.BoxGeometry(railHalfWidth * 2.3, 0.14, 0.22);
       const tieMat = new THREE.MeshStandardMaterial({
         color: 0x244f82,

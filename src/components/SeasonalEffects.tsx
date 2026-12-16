@@ -4,13 +4,13 @@ interface SeasonalEffectsProps {
   season: SeasonId;
 }
 
-const SNOWFLAKES = Array.from({ length: 28 }, (_, i) => ({
+const SNOWFLAKES = Array.from({ length: 16 }, (_, i) => ({
   id: i,
-  left: `${(i * 37 + 11) % 100}%`,
-  size: 3 + (i % 4) * 1.5,
-  duration: `${10 + (i % 7) * 2.2}s`,
-  delay: `${-((i * 1.7) % 14)}s`,
-  opacity: 0.22 + (i % 5) * 0.1,
+  left: `${(i * 41 + 9) % 100}%`,
+  size: 3 + (i % 3) * 1.5,
+  duration: `${11 + (i % 6) * 2.4}s`,
+  delay: `${-((i * 1.9) % 14)}s`,
+  opacity: 0.25 + (i % 4) * 0.1,
 }));
 
 export function SeasonalEffects({ season }: SeasonalEffectsProps) {
@@ -24,7 +24,7 @@ export function SeasonalEffects({ season }: SeasonalEffectsProps) {
       {SNOWFLAKES.map((flake) => (
         <span
           key={flake.id}
-          className="seasonal-snowflake absolute -top-4 rounded-full bg-white shadow-[0_0_8px_rgba(255,255,255,0.85)]"
+          className="seasonal-snowflake absolute -top-4 rounded-full bg-white will-change-transform"
           style={{
             left: flake.left,
             width: `${flake.size}px`,

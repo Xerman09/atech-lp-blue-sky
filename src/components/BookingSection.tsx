@@ -66,7 +66,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
 
   return (
     <section id="passes" className="max-w-6xl mx-auto px-6 py-24 w-full flex flex-col gap-10">
-      <div className="text-center flex flex-col items-center gap-3 p-6 sm:p-8 rounded-2xl bg-[#031124]/65 backdrop-blur-xl border border-white/15 shadow-2xl">
+      <div className="text-center flex flex-col items-center gap-3 p-6 sm:p-8 rounded-2xl bg-[#031124]/85 border border-white/15 shadow-2xl">
         <span className="font-mono text-label-sm uppercase tracking-widest text-accent-gold">
           Instant Pass Estimator &amp; Concierge
         </span>
@@ -137,7 +137,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
           {PASS_OPTIONS.map((option) => (
             <div
               key={option.id}
-              className={`relative p-6 rounded-xl bg-white/95 backdrop-blur-xl border transition-all duration-state-change flex flex-col sm:flex-row sm:items-center justify-between gap-5 ${
+              className={`relative p-6 rounded-xl bg-white/95 border transition-all duration-state-change flex flex-col sm:flex-row sm:items-center justify-between gap-5 ${
                 option.featured
                   ? 'border-accent-gold ring-2 ring-accent-gold/30 shadow-2xl'
                   : 'border-white/30 shadow-xl'
@@ -302,7 +302,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
         role="tabpanel"
         aria-labelledby="tab-events"
         hidden={activeTab !== 'events'}
-        className="rounded-xl bg-white/95 backdrop-blur-xl border border-white/30 p-8 shadow-2xl"
+        className="rounded-xl bg-white/95 border border-white/30 p-8 shadow-2xl"
       >
         <form onSubmit={submitEventInquiry} className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <div className="flex flex-col gap-2">

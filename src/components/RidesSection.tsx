@@ -28,7 +28,7 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
 
   return (
     <section id="rides" className="max-w-7xl mx-auto px-6 py-24 w-full flex flex-col gap-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 p-6 sm:p-8 rounded-2xl bg-[#031124]/65 backdrop-blur-xl border border-white/15 shadow-2xl">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 p-6 sm:p-8 rounded-2xl bg-[#031124]/85 border border-white/15 shadow-2xl">
         <div className="flex flex-col gap-3 max-w-2xl">
           <span className="font-mono text-label-sm uppercase tracking-widest text-accent-gold">
             Curated Attractions
@@ -75,7 +75,7 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
         {visibleRides.map((ride) => (
           <article
             key={ride.id}
-            className="group h-full flex flex-col rounded-xl bg-white/95 backdrop-blur-xl border border-white/30 overflow-hidden shadow-2xl hover:-translate-y-1 transition-all duration-surface-enter"
+            className="group h-full flex flex-col rounded-xl bg-white/95 border border-white/30 overflow-hidden shadow-2xl hover:-translate-y-1 transition-all duration-surface-enter"
           >
             <div className="relative h-60 overflow-hidden bg-light-primary">
               <img

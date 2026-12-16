@@ -171,23 +171,15 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     roughness: 0.95,
     metalness: 0.0,
   });
-  for (let i = 0; i < 16; i++) {
-    const a = (i / 16) * Math.PI * 2;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
     const dist = 145 + (i % 3) * 18;
     const hillR = 28 + (i % 4) * 10;
     const hillH = 12 + (i % 3) * 7;
-    const hill = new THREE.Mesh(
-      new THREE.ConeGeometry(hillR, hillH, 10),
-      hillMat
-    );
+    const hill = new THREE.Mesh(new THREE.ConeGeometry(hillR, hillH, 8), hillMat);
     hill.position.set(Math.cos(a) * dist, groundY + hillH / 2 - 2, Math.sin(a) * dist);
     group.add(hill);
   }
-
-  // Warm ambient bounce light over the central plaza
-  const plazaGlow = new THREE.PointLight(0xffcf87, 38, 95, 1.3);
-  plazaGlow.position.set(0, groundY + 18, 12);
-  group.add(plazaGlow);
 
   // 2. Illuminated "BLUE SKY" Grand Entrance Archway (along promenade south side)
   const archGroup = new THREE.Group();
@@ -449,11 +441,8 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   wingShape.bezierCurveTo(13.5, -13.0, 7.5, -18.5, 1.5, -19.5);
   wingShape.bezierCurveTo(3.5, -11.5, 2.5, -5.5, 0, 0);
   const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
-    depth: 1.1,
-    bevelEnabled: true,
-    bevelThickness: 0.3,
-    bevelSize: 0.25,
-    bevelSegments: 2,
+    depth: 1.0,
+    bevelEnabled: false,
   });
 
   const rightWing = new THREE.Mesh(wingGeo, bambooDarkMat);
@@ -476,9 +465,7 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   );
   prayerPavilion.position.set(-18, 2.8, 12);
 
-  // Warm architectural monument uplights (highlighting the 50.23m Guinness World Record sculpture)
-  const monGlow = new THREE.PointLight(0xffcf87, 75, 95, 1.35);
-  monGlow.position.set(-12, 28, 14);
+  // Illuminated plaque (no extra dynamic PointLight for 60fps shader performance)
   const monSignTex = createMarqueeTexture('ST. VINCENT FERRER', '#F3A257', '#2b1b12');
   textures.push(monSignTex);
   const monSign = new THREE.Mesh(
@@ -501,7 +488,6 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     rightWing,
     leftWing,
     prayerPavilion,
-    monGlow,
     monSign
   );
   // Positioned directly EAST-SOUTHEAST matching the real Google Maps "St. V..." location

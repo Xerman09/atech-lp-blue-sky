@@ -7,6 +7,7 @@ type CameraMode = 'chase' | 'pov';
 
 interface GlobalRollercoasterBackgroundProps {
   season: SeasonId;
+  paused?: boolean;
   onProgressChange?: (progress: number) => void;
 }
 
@@ -163,11 +164,13 @@ function buildCoasterCar(isLead: boolean): THREE.Group {
 
 export function GlobalRollercoasterBackground({
   season,
+  paused = false,
   onProgressChange,
 }: GlobalRollercoasterBackgroundProps) {
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const cameraModeRef = useRef<CameraMode>('chase');
   const autoCruiseRef = useRef(false);
+  const pausedPropRef = useRef(paused);
   const seasonRef = useRef<SeasonId>(season);
   const christmasTreeRef = useRef<THREE.Group | null>(null);
   const onProgressRef = useRef(onProgressChange);
@@ -177,6 +180,10 @@ export function GlobalRollercoasterBackground({
   const [hudExpanded, setHudExpanded] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [telemetry, setTelemetry] = useState({ altitude: 8, speed: 34, gForce: 1.0 });
+
+  useEffect(() => {
+    pausedPropRef.current = paused;
+  }, [paused]);
 
   useEffect(() => {
     onProgressRef.current = onProgressChange;
@@ -212,7 +219,7 @@ export function GlobalRollercoasterBackground({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
@@ -280,20 +287,20 @@ export function GlobalRollercoasterBackground({
     });
 
     const leftRail = new THREE.Mesh(
-      new THREE.TubeGeometry(leftCurve, 320, 0.14, 10, true),
+      new THREE.TubeGeometry(leftCurve, 180, 0.14, 7, true),
       railMat
     );
     const rightRail = new THREE.Mesh(
-      new THREE.TubeGeometry(rightCurve, 320, 0.14, 10, true),
+      new THREE.TubeGeometry(rightCurve, 180, 0.14, 7, true),
       railMat
     );
     const spineTube = new THREE.Mesh(
-      new THREE.TubeGeometry(spineCurve, 320, 0.24, 10, true),
+      new THREE.TubeGeometry(spineCurve, 180, 0.24, 7, true),
       spineMat
     );
     scene.add(leftRail, rightRail, spineTube);
 
-    const tieCount = 180;
+    const tieCount = 120;
     const tieGeo = new THREE.BoxGeometry(railHalfWidth * 2.25, 0.14, 0.22);
     const tieMat = new THREE.MeshStandardMaterial({
       color: 0x224c7d,
@@ -358,7 +365,7 @@ export function GlobalRollercoasterBackground({
     scene.add(parkWorld.group);
     christmasTreeRef.current = parkWorld.christmasTree;
 
-    const particleCount = 650;
+    const particleCount = 220;
     const particlePositions = new Float32Array(particleCount * 3);
     for (let i = 0; i < particleCount; i++) {
       particlePositions[i * 3] = (Math.random() - 0.5) * 220;
@@ -443,6 +450,10 @@ export function GlobalRollercoasterBackground({
 
     const animate = () => {
       rafId = requestAnimationFrame(animate);
+      if (pausedPropRef.current || document.hidden) {
+        clock.getDelta();
+        return;
+      }
       const dt = Math.min(clock.getDelta(), 0.05);
       const elapsed = clock.getElapsedTime();
 
