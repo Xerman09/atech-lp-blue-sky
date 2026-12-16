@@ -12,7 +12,8 @@ export type ExperienceRideId =
   | 'space-bumpers'
   | 'grand-carousel'
   | 'byb-express'
-  | 'loop-express';
+  | 'loop-express'
+  | 'spin-racer';
 
 interface RideExperienceModalProps {
   rideId: ExperienceRideId | null;
@@ -113,6 +114,15 @@ const RIDE_LIST: RideMeta[] = [
     tagline: 'Ride the yellow mini-jeep behind the convoy trucks on the elevated blue deck loop!',
     primaryActionLabel: 'Fast Convoy (2×)',
     primaryActionActiveLabel: 'Family Cruise (1×)',
+  },
+  {
+    id: 'spin-racer',
+    name: 'Spin Racer Half-Pipe',
+    shortName: 'Spin Racer',
+    icon: 'cyclone',
+    tagline: 'Spin 360° while rocketing up both sides of our crimson-and-gold half-pipe track!',
+    primaryActionLabel: 'Max Spin & Swing!',
+    primaryActionActiveLabel: 'Normal Thrill',
   },
 ];
 
@@ -2222,6 +2232,207 @@ export function RideExperienceModal({
           });
         }
       };
+    } else if (rideId === 'spin-racer') {
+      // Iconic Crimson & Yellow Disk'O Half-Pipe U-Track + Spinning 16-Seat Rider Disk
+      const rampPts: THREE.Vector3[] = [];
+      const uSamples = 25;
+      for (let i = 0; i < uSamples; i++) {
+        const u = (i / (uSamples - 1)) * 2 - 1; // -1 .. +1
+        const x = u * 20;
+        const y = 2.6 + Math.pow(Math.abs(u), 2.15) * 14.5; // Curved U-shaped half-pipe rising to 17.1m!
+        rampPts.push(new THREE.Vector3(x, y, 0));
+      }
+      const rampCurve = new THREE.CatmullRomCurve3(rampPts, false, 'catmullrom', 0.5);
+
+      const crimsonTrackMat = new THREE.MeshStandardMaterial({
+        color: 0xd6281e,
+        emissive: 0x3b0800,
+        emissiveIntensity: 0.35,
+        metalness: 0.72,
+        roughness: 0.25,
+      });
+      const yellowRailMat = new THREE.MeshStandardMaterial({
+        color: 0xfacc15,
+        emissive: 0x6b4f04,
+        emissiveIntensity: 0.45,
+        metalness: 0.68,
+        roughness: 0.25,
+      });
+      const ledMat = new THREE.MeshBasicMaterial({ color: 0xfff3c4 });
+
+      // Build dual yellow outer rails + central crimson spine beam + glowing white LEDs
+      const leftRailPts: THREE.Vector3[] = [];
+      const rightRailPts: THREE.Vector3[] = [];
+      const spinePts: THREE.Vector3[] = [];
+      for (let i = 0; i <= 48; i++) {
+        const t = i / 48;
+        const p = rampCurve.getPointAt(t);
+        leftRailPts.push(new THREE.Vector3(p.x, p.y, -1.1));
+        rightRailPts.push(new THREE.Vector3(p.x, p.y, 1.1));
+        spinePts.push(new THREE.Vector3(p.x, p.y - 0.55, 0));
+      }
+      scene.add(
+        new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftRailPts), 64, 0.16, 8, false),
+          yellowRailMat
+        ),
+        new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightRailPts), 64, 0.16, 8, false),
+          yellowRailMat
+        ),
+        new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(spinePts), 64, 0.38, 8, false),
+          crimsonTrackMat
+        )
+      );
+
+      // Angled yellow support struts under both towering half-pipe ends + boarding platform
+      for (const t of [0.06, 0.18, 0.32, 0.5, 0.68, 0.82, 0.94]) {
+        const p = rampCurve.getPointAt(t);
+        const h = p.y - 0.5;
+        if (h > 1.2) {
+          for (const sz of [-1.2, 1.2]) {
+            const strut = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.18, 0.26, h, 8),
+              yellowRailMat
+            );
+            strut.position.set(p.x, h / 2, sz);
+            scene.add(strut);
+          }
+        }
+      }
+
+      const platform = new THREE.Mesh(
+        new THREE.BoxGeometry(10, 1.6, 7.5),
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.6 })
+      );
+      platform.position.set(0, 0.8, 0);
+      scene.add(platform);
+
+      // Giant Spinning Crimson & Gold Disk Gondola with 14 outward-facing seats + 3D riders!
+      const carriageGroup = new THREE.Group();
+      scene.add(carriageGroup);
+
+      const diskGroup = new THREE.Group();
+      diskGroup.position.y = 0.85;
+      carriageGroup.add(diskGroup);
+
+      const diskBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(4.2, 2.8, 1.0, 24),
+        crimsonTrackMat
+      );
+      const diskRim = new THREE.Mesh(new THREE.TorusGeometry(4.25, 0.18, 8, 28), yellowRailMat);
+      diskRim.rotation.x = Math.PI / 2;
+      diskRim.position.y = 0.45;
+      const diskCenter = new THREE.Mesh(
+        new THREE.CylinderGeometry(1.1, 1.35, 1.2, 14),
+        new THREE.MeshStandardMaterial({ color: 0x0a3d6b, metalness: 0.7, roughness: 0.25 })
+      );
+      diskCenter.position.y = 0.95;
+      const centerBeacon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), ledMat);
+      centerBeacon.position.y = 1.75;
+      diskGroup.add(diskBase, diskRim, diskCenter, centerBeacon);
+
+      // 14 yellow/orange moto-seats + lively 3D riders around the spinning disk perimeter
+      const seatGeo = new THREE.BoxGeometry(0.68, 0.85, 0.48);
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b89c, roughness: 0.7 });
+      const shirtColors = [0x38bdf8, 0xf43f5e, 0x34d399, 0xa78bfa, 0xfbbf24];
+      const shirtMats = shirtColors.map(
+        (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55 })
+      );
+      const headGeo = new THREE.SphereGeometry(0.2, 8, 8);
+      const torsoGeo = new THREE.BoxGeometry(0.42, 0.5, 0.26);
+
+      let povSeat: THREE.Group | null = null;
+      for (let i = 0; i < 14; i++) {
+        const a = (i / 14) * Math.PI * 2;
+        const sg = new THREE.Group();
+        const seat = new THREE.Mesh(seatGeo, yellowRailMat);
+        seat.position.y = 0.65;
+        sg.add(seat);
+
+        if (i === 0) {
+          povSeat = sg;
+        } else {
+          const torso = new THREE.Mesh(torsoGeo, shirtMats[i % shirtMats.length]);
+          torso.position.set(0, 0.9, 0.15);
+          const head = new THREE.Mesh(headGeo, skinMat);
+          head.position.set(0, 1.32, 0.15);
+          sg.add(torso, head);
+        }
+
+        sg.position.set(Math.cos(a) * 3.55, 0.3, Math.sin(a) * 3.55);
+        sg.lookAt(Math.cos(a) * 10, 0.3, Math.sin(a) * 10);
+        diskGroup.add(sg);
+      }
+
+      let swingPhase = 0;
+      let spinAngle = 0;
+      let amp = 0.58;
+      const povEye = new THREE.Vector3();
+      const povLook = new THREE.Vector3();
+
+      updateRide = (dt, elapsed) => {
+        const targetAmp = actionActiveRef.current ? 0.94 : 0.72;
+        amp = THREE.MathUtils.lerp(amp, targetAmp, dt * 1.4);
+        const spinSpeed = actionActiveRef.current ? 2.6 : 1.45;
+
+        if (!pausedRef.current) {
+          swingPhase += dt * (actionActiveRef.current ? 1.55 : 1.2);
+          spinAngle += dt * spinSpeed;
+        }
+
+        // Normalized position t along the U-ramp [0.03 .. 0.97]
+        const t = 0.5 + Math.sin(swingPhase) * 0.47 * amp;
+        const pos = rampCurve.getPointAt(t);
+        const tan = rampCurve.getTangentAt(t).normalize();
+        const slopeAngle = Math.atan2(tan.y, tan.x);
+
+        carriageGroup.position.copy(pos);
+        carriageGroup.rotation.z = slopeAngle;
+        diskGroup.rotation.y = spinAngle;
+
+        if (dropPovRef.current && povSeat) {
+          // Seat POV: outward-facing seat spinning 360° as the disk rockets up the half-pipe!
+          carriageGroup.updateMatrixWorld(true);
+          povEye.set(0, 1.38, 0.35);
+          povSeat.localToWorld(povEye);
+          povLook.set(lookOffsetRef.current.x * 12, 1.2 + lookOffsetRef.current.y * 6, 16);
+          povSeat.localToWorld(povLook);
+          camera.position.copy(povEye);
+          camera.up.set(0, 1, 0);
+          camera.lookAt(povLook);
+        } else {
+          // Iconic Track Cam framing the entire red/yellow U-ramp & spinning disk!
+          const orbit = 0.25 + lookOffsetRef.current.x * 1.4 + Math.sin(elapsed * 0.2) * 0.18;
+          camera.position.set(
+            Math.sin(orbit) * 28,
+            10.5 + lookOffsetRef.current.y * 6,
+            Math.cos(orbit) * 28
+          );
+          camera.up.set(0, 1, 0);
+          camera.lookAt(pos.x * 0.45, Math.max(5.5, pos.y * 0.72), 0);
+        }
+
+        if (parkWorld) {
+          parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+          parkWorld.bybExpress.update(dt, 1.0);
+        }
+
+        if (elapsed - lastHudTick > 0.08) {
+          lastHudTick = elapsed;
+          const rpm = Math.round((spinSpeed * 60) / (Math.PI * 2));
+          const tiltDeg = Math.round(Math.abs(THREE.MathUtils.radToDeg(slopeAngle)));
+          setHud({
+            label1: 'Height',
+            val1: `${Math.round(pos.y)}m`,
+            label2: 'Spin',
+            val2: `${rpm} RPM`,
+            label3: 'Tilt',
+            val3: `${tiltDeg}°`,
+          });
+        }
+      };
     }
 
     const onResize = () => {
@@ -2363,7 +2574,7 @@ export function RideExperienceModal({
                 </span>
               </button>
 
-              {rideId === 'drop-tower' && (
+              {(rideId === 'drop-tower' || rideId === 'spin-racer') && (
                 <button
                   type="button"
                   onClick={() => setDropPov((prev) => !prev)}
@@ -2376,7 +2587,13 @@ export function RideExperienceModal({
                   <span className="material-symbols-outlined text-body-md" aria-hidden="true">
                     {dropPov ? 'videocam' : 'visibility'}
                   </span>
-                  <span>{dropPov ? 'Tower Cam' : 'Seat POV'}</span>
+                  <span>
+                    {dropPov
+                      ? rideId === 'spin-racer'
+                        ? 'Track Cam'
+                        : 'Tower Cam'
+                      : 'Seat POV'}
+                  </span>
                 </button>
               )}
 

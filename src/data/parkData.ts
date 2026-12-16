@@ -142,6 +142,21 @@ export const RIDES: RideItem[] = [
       highlight: 'Mini-Jeeps & Convoy Trucks',
     },
   },
+  {
+    id: 'spin-racer',
+    name: 'Spin Racer',
+    category: 'thrill',
+    badge: 'High Thrill',
+    badgeStyle: 'secondary',
+    description:
+      'Spin 360 degrees aboard a giant circular disk while rocketing back and forth up our towering crimson-and-gold half-pipe track.',
+    image: '/images/ride-spin-racer.png',
+    alt: 'Spin Racer half-pipe spinning disk coaster at Blue Sky Theme Park',
+    specs: {
+      intensity: 'Thrill · 360° Half-Pipe',
+      highlight: 'Spinning Disk Coaster',
+    },
+  },
 ];
 
 export const PASS_OPTIONS: PassOption[] = [
