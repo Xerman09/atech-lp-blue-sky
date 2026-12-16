@@ -58,10 +58,10 @@ const RIDE_LIST: RideMeta[] = [
   },
   {
     id: 'drop-tower',
-    name: '23m Drop Tower',
-    shortName: 'Drop Tower',
+    name: '23m Rainbow Drop',
+    shortName: 'Rainbow Drop',
     icon: 'vertical_align_bottom',
-    tagline: 'Winch up 23 meters, hold at the peak, then plunge in free-fall.',
+    tagline: 'Winch up 23 meters along the rainbow-lit mast, hold at the peak, then plunge.',
     primaryActionLabel: 'Launch Drop Now',
     primaryActionActiveLabel: 'Dropping...',
   },
@@ -972,9 +972,20 @@ export function RideExperienceModal({
       beacon.position.y = mastHeight + 6.2;
       towerGroup.add(core, crownBase, crownSpire, beacon);
 
-      // Glowing golden height-marker rings every 4m up the tower
-      for (let y = 4; y <= 28; y += 4) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.09, 8, 28), goldMat);
+      // Rainbow-spectrum glowing height-marker rings every 4m up the Rainbow Drop mast
+      const rainbowColors = [
+        0xef4444,
+        0xf97316,
+        0xfacc15,
+        0x22c55e,
+        0x38bdf8,
+        0x6366f1,
+        0xa855f7,
+      ];
+      for (let idx = 0; idx < rainbowColors.length; idx++) {
+        const y = 4 + idx * 4;
+        const ringMat = new THREE.MeshBasicMaterial({ color: rainbowColors[idx] });
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.1, 8, 28), ringMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.y = y;
         towerGroup.add(ring);

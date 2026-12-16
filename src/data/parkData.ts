@@ -69,12 +69,12 @@ export const RIDES: RideItem[] = [
   },
   {
     id: 'pirate-ship',
-    name: 'Pirate Ship & Drop Tower',
+    name: 'Pirate Ship & Rainbow Drop',
     category: 'thrill',
     badge: 'High Thrill',
     badgeStyle: 'secondary',
     description:
-      'Brave the 40-seat swinging galleon and our 23-meter free-fall drop tower lit up after sunset.',
+      'Brave the 40-seat swinging galleon and our 23-meter Rainbow Drop free-fall tower lit up after sunset.',
     image: '/images/ride-pirate.jpg',
     alt: '40-seat Pirate Ship swing ride at golden hour',
     specs: {
