@@ -985,18 +985,58 @@ export function RideExperienceModal({
       gondolaLedRing.position.y = -0.3;
       gondola.add(gondolaRing, gondolaLedRing);
 
-      // 12 outward-facing drop seats + chrome harnesses around the gondola ring
-      const seatGeo = new THREE.BoxGeometry(0.78, 1.15, 0.55);
-      const harnessGeo = new THREE.TorusGeometry(0.32, 0.05, 8, 14, Math.PI);
+      // 12 brightly sculpted outward-facing drop seats + cushions, headrests, chrome harnesses & footrests
+      const seatBackMat = new THREE.MeshStandardMaterial({
+        color: 0xd9381e,
+        emissive: 0x4a0c04,
+        emissiveIntensity: 0.55,
+        roughness: 0.4,
+        metalness: 0.2,
+      });
+      const seatCushionMat = new THREE.MeshStandardMaterial({
+        color: 0xf3a257,
+        emissive: 0x5c3008,
+        emissiveIntensity: 0.45,
+        roughness: 0.5,
+      });
+      const harnessMat = new THREE.MeshStandardMaterial({
+        color: 0xf1f5f9,
+        emissive: 0x4a607a,
+        emissiveIntensity: 0.5,
+        metalness: 0.85,
+        roughness: 0.15,
+      });
+
+      const backGeo = new THREE.BoxGeometry(0.82, 1.35, 0.24);
+      const cushionGeo = new THREE.BoxGeometry(0.82, 0.22, 0.72);
+      const headrestGeo = new THREE.BoxGeometry(0.58, 0.36, 0.28);
+      const harnessBarGeo = new THREE.TorusGeometry(0.34, 0.065, 8, 16, Math.PI);
+      const footBarGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.72, 6);
+
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         const seatGroup = new THREE.Group();
-        const seat = new THREE.Mesh(seatGeo, towerMat);
-        const harness = new THREE.Mesh(harnessGeo, chromeMat);
-        harness.position.set(0, 0.15, 0.32);
-        seatGroup.add(seat, harness);
+
+        const backrest = new THREE.Mesh(backGeo, seatBackMat);
+        backrest.position.set(0, -0.35, 0);
+
+        const cushion = new THREE.Mesh(cushionGeo, seatCushionMat);
+        cushion.position.set(0, -0.92, 0.34);
+
+        const headrest = new THREE.Mesh(headrestGeo, seatCushionMat);
+        headrest.position.set(0, 0.46, 0.04);
+
+        const harness = new THREE.Mesh(harnessBarGeo, harnessMat);
+        harness.position.set(0, -0.25, 0.38);
+        harness.rotation.x = 0.25;
+
+        const footrest = new THREE.Mesh(footBarGeo, chromeMat);
+        footrest.rotation.z = Math.PI / 2;
+        footrest.position.set(0, -1.35, 0.52);
+
+        seatGroup.add(backrest, cushion, headrest, harness, footrest);
         seatGroup.position.set(Math.cos(a) * 3.55, -0.1, Math.sin(a) * 3.55);
-        seatGroup.lookAt(Math.cos(a) * 10, -0.1, Math.sin(a) * 10);
+        seatGroup.lookAt(Math.cos(a) * 12, -0.1, Math.sin(a) * 12);
         gondola.add(seatGroup);
       }
       towerGroup.add(gondola);
