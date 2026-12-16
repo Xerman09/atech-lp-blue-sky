@@ -4,6 +4,8 @@ import { SEASON_ORDER, SEASONS, SeasonId } from '../utils/season';
 interface HeaderProps {
   season: SeasonId;
   onSeasonChange: (season: SeasonId) => void;
+  animationsEnabled: boolean;
+  onToggleAnimations: () => void;
 }
 
 const NAV_LINKS = [
@@ -14,7 +16,12 @@ const NAV_LINKS = [
   { href: '#location', label: 'Visit & Hours' },
 ];
 
-export function Header({ season, onSeasonChange }: HeaderProps) {
+export function Header({
+  season,
+  onSeasonChange,
+  animationsEnabled,
+  onToggleAnimations,
+}: HeaderProps) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const seasonConfig = SEASONS[season];
@@ -71,12 +78,33 @@ export function Header({ season, onSeasonChange }: HeaderProps) {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3 shrink-0">
+        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <button
+            type="button"
+            onClick={onToggleAnimations}
+            aria-pressed={animationsEnabled}
+            title={
+              animationsEnabled
+                ? '3D & Animations ON — click to switch to Lite Mode for low-spec devices'
+                : 'Lite Mode active (3D & Animations OFF) — click to enable 3D effects'
+            }
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change ${
+              animationsEnabled
+                ? 'bg-accent-sky/15 border-accent-sky/40 text-accent-sky hover:bg-accent-sky/25'
+                : 'bg-white/10 border-white/25 text-white/80 hover:text-white'
+            }`}
+          >
+            <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+              {animationsEnabled ? 'motion_photos_on' : 'motion_photos_off'}
+            </span>
+            <span className="hidden sm:inline">{animationsEnabled ? '3D On' : 'Lite'}</span>
+          </button>
+
           <button
             type="button"
             onClick={cycleSeason}
             title={`Active season: ${seasonConfig.label} (click to switch season)`}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border backdrop-blur-md font-mono text-label-sm transition-all duration-state-change hover:brightness-110 ${seasonConfig.accentBadgeClass}`}
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change hover:brightness-110 ${seasonConfig.accentBadgeClass}`}
           >
             <span className="material-symbols-outlined text-body-md" aria-hidden="true">
               {seasonConfig.icon}

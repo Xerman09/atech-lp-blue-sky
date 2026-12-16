@@ -108,3 +108,11 @@
   animation-timing-function: linear;
   animation-iteration-count: infinite;
 }
+
+.lite-mode *,
+.lite-mode *::before,
+.lite-mode *::after {
+  animation: none !important;
+  transition-duration: 0.01ms !important;
+  scroll-behavior: auto !important;
+}
