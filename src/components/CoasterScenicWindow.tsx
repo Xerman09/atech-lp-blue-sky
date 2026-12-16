@@ -8,7 +8,7 @@ const CHAPTERS = [
     eyebrow: '01 · THE ASCENT',
     title: 'Climb Above the BYB Metro Skyline',
     description:
-      'Watch the live 3D Star Trails coaster cruise smoothly above BYB Metro past the 50m Giant Ferris Wheel and every park attraction.',
+      'Watch the live 3D Star Trails coaster cruise smoothly above BYB Metro past Sola (50m Ferris Wheel) and every park attraction.',
     metric: '50m Peak Horizon',
   },
   {

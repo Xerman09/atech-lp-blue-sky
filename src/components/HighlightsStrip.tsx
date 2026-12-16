@@ -7,8 +7,8 @@ interface HighlightsStripProps {
 const HIGHLIGHTS = [
   {
     icon: 'attractions',
-    title: '50m Giant Ferris Wheel',
-    subtitle: 'Plus Coaster, Pirate Ship & Snow World',
+    title: 'Sola · 50m Ferris Wheel',
+    subtitle: 'Plus Star Trails, Pirate Ship & Snow World',
     iconBg: 'bg-light-primary-container text-light-on-primary-container',
   },
   {

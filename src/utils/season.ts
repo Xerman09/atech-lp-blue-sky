@@ -64,7 +64,7 @@ export const SEASONS: Record<SeasonId, SeasonConfig> = {
     shortLabel: 'Classic',
     icon: 'auto_awesome',
     heroBadgePrefix: 'Weekend Destination',
-    heroSeasonalHint: '50m Giant Ferris Wheel · Snow World · 800-Seat Events Pavilion',
+    heroSeasonalHint: 'Sola 50m Wheel · Snow World · 800-Seat Events Pavilion',
     bookingBonusTitle: 'Weekend Group Perk',
     bookingBonusText:
       'Groups of 25+ qualify for special Ride-All-You-Can bundles & Events Center areas.',

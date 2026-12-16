@@ -63,7 +63,7 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
         </h1>
 
         <p className="font-body text-body-lg sm:text-[20px] sm:leading-[32px] text-white/85 max-w-2xl text-pretty">
-          Soar 50 meters above Bayambang on our Giant Ferris Wheel, chill inside Snow World, or
+          Soar 50 meters above Bayambang aboard Sola, chill inside Snow World, or
           host unforgettable concerts and milestones at our 800-seat Events Center.
         </p>
 
@@ -105,7 +105,7 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
         {/* Floating Mini Trust Metrics */}
         <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 w-full max-w-3xl">
           {[
-            { value: '50m', label: 'Giant Ferris Wheel' },
+            { value: '50m', label: 'Sola Ferris Wheel' },
             { value: '-5°C', label: 'Indoor Snow World' },
             { value: '800+', label: 'Events Pavilion Seats' },
             { value: '67 ha', label: 'BYB Metro Township' },

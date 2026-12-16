@@ -72,10 +72,10 @@ const RIDE_LIST: RideMeta[] = [
   },
   {
     id: 'ferris-wheel',
-    name: '50m Giant Ferris Wheel',
-    shortName: 'Ferris Wheel',
+    name: 'Sola · 50m Ferris Wheel',
+    shortName: 'Sola',
     icon: 'attractions',
-    tagline: 'Panoramic glass gondola rising 50m above BYB Metro, Bayambang.',
+    tagline: 'Panoramic glass gondola aboard Sola rising 50m above BYB Metro, Bayambang.',
     primaryActionLabel: 'Pause at Peak View',
     primaryActionActiveLabel: 'Resume Rotation',
   },
@@ -1933,7 +1933,7 @@ export function RideExperienceModal({
         'DINING ROW',
         'ENTRANCE ARCH',
         'SNOW WORLD',
-        'FERRIS WHEEL',
+        'SOLA WHEEL',
         'EVENTS CENTER',
       ];
       const trainEye = new THREE.Vector3();
