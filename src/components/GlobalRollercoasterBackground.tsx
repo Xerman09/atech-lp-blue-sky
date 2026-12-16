@@ -169,14 +169,14 @@ export function GlobalRollercoasterBackground({
 }: GlobalRollercoasterBackgroundProps) {
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const cameraModeRef = useRef<CameraMode>('chase');
-  const autoCruiseRef = useRef(false);
+  const autoCruiseRef = useRef(true);
   const pausedPropRef = useRef(paused);
   const seasonRef = useRef<SeasonId>(season);
   const christmasTreeRef = useRef<THREE.Group | null>(null);
   const onProgressRef = useRef(onProgressChange);
 
   const [cameraMode, setCameraMode] = useState<CameraMode>('chase');
-  const [autoCruise, setAutoCruise] = useState(false);
+  const [autoCruise, setAutoCruise] = useState(true);
   const [hudExpanded, setHudExpanded] = useState(true);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [telemetry, setTelemetry] = useState({ altitude: 8, speed: 34, gForce: 1.0 });
@@ -417,29 +417,14 @@ export function GlobalRollercoasterBackground({
       return { pos, tan, right, up };
     };
 
-    let targetScroll = 0;
-    let smoothedProgress = 0;
-    let cruiseOffset = 0;
+    let cruiseOffset = 0.05;
     let lastHudUpdate = 0;
     let rafId = 0;
-
-    // Bind rollercoaster progress across the ENTIRE website scroll (0% at top -> 100% at footer)
-    const readFullPageScroll = () => {
-      const maxScroll = Math.max(
-        1,
-        document.documentElement.scrollHeight - window.innerHeight
-      );
-      targetScroll = THREE.MathUtils.clamp(window.scrollY / maxScroll, 0, 1);
-    };
-
-    readFullPageScroll();
-    window.addEventListener('scroll', readFullPageScroll, { passive: true });
 
     const onResize = () => {
       camera.aspect = window.innerWidth / window.innerHeight;
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
-      readFullPageScroll();
     };
     window.addEventListener('resize', onResize);
 
@@ -458,16 +443,12 @@ export function GlobalRollercoasterBackground({
       const elapsed = clock.getElapsedTime();
 
       if (autoCruiseRef.current) {
-        cruiseOffset = (cruiseOffset + dt * 0.055) % 1;
+        const fNow = sampleFrame(cruiseOffset);
+        const gravitySpd = THREE.MathUtils.mapLinear(fNow.pos.y, 29, 4, 0.022, 0.058);
+        cruiseOffset = (cruiseOffset + dt * gravitySpd) % 1;
       }
 
-      const desiredProgress = autoCruiseRef.current ? cruiseOffset : targetScroll;
-      const diff = desiredProgress - smoothedProgress;
-      if (Math.abs(diff) > 0.5) {
-        smoothedProgress = desiredProgress;
-      } else {
-        smoothedProgress += diff * Math.min(1, dt * 6.0);
-      }
+      const smoothedProgress = cruiseOffset;
 
       const carSpacing = 0.0145;
       let leadFrame = sampleFrame(smoothedProgress);
@@ -540,9 +521,9 @@ export function GlobalRollercoasterBackground({
 
       if (elapsed - lastHudUpdate > 0.065) {
         lastHudUpdate = elapsed;
-        const displayProgress = autoCruiseRef.current ? smoothedProgress : targetScroll;
-        const altitudeMeters = Math.round(THREE.MathUtils.mapLinear(leadFrame.pos.y, 3, 27, 8, 50));
-        const speedKmh = Math.round(THREE.MathUtils.mapLinear(leadFrame.pos.y, 27, 3, 26, 74));
+        const displayProgress = smoothedProgress;
+        const altitudeMeters = Math.round(THREE.MathUtils.mapLinear(leadFrame.pos.y, 4, 29, 8, 50));
+        const speedKmh = Math.round(THREE.MathUtils.mapLinear(leadFrame.pos.y, 29, 4, 26, 74));
         const gForce = Number(
           (1.0 + Math.abs(leadFrame.tan.y) * 1.4 + (speedKmh > 55 ? 0.6 : 0.1)).toFixed(1)
         );
@@ -558,7 +539,6 @@ export function GlobalRollercoasterBackground({
 
     return () => {
       cancelAnimationFrame(rafId);
-      window.removeEventListener('scroll', readFullPageScroll);
       window.removeEventListener('resize', onResize);
       renderer.dispose();
       glowTexture.dispose();

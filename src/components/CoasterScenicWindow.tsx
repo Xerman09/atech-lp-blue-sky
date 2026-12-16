@@ -8,7 +8,7 @@ const CHAPTERS = [
     eyebrow: '01 · THE ASCENT',
     title: 'Climb Above the BYB Metro Skyline',
     description:
-      'Keep scrolling down the site—the 3D Skyline Coaster rides continuously with you past the 50m Ferris Wheel and every attraction.',
+      'Watch the live 3D Skyline Coaster cruise smoothly above BYB Metro past the 50m Giant Ferris Wheel and every park attraction.',
     metric: '50m Peak Horizon',
   },
   {

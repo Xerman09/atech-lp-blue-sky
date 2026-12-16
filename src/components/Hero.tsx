@@ -130,7 +130,7 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
           className="animate-float-slow inline-flex flex-col items-center gap-1.5 text-white/75 hover:text-accent-gold transition-colors"
         >
           <span className="font-mono text-label-sm tracking-widest uppercase">
-            Scroll to Ride the 3D Skyline Coaster
+            Explore Blue Sky Theme Park &amp; Rides
           </span>
           <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
             keyboard_double_arrow_down
