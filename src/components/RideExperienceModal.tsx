@@ -757,18 +757,18 @@ export function RideExperienceModal({
       rideBase.rotation.y = 0.28; // Aim cleanly toward the illuminated Ferris Wheel & open horizon
       scene.add(rideBase);
 
-      const legGeo = new THREE.CylinderGeometry(0.32, 0.48, 24, 10);
+      const legGeo = new THREE.CylinderGeometry(0.28, 0.44, 24, 10);
       for (const side of [-1, 1]) {
         const legFront = new THREE.Mesh(legGeo, frameMat);
-        legFront.position.set(side * 4.8, 10.5, -4.5);
-        legFront.rotation.x = 0.2;
+        legFront.position.set(side * 6.4, 10.5, -5.2);
+        legFront.rotation.x = 0.22;
         const legBack = new THREE.Mesh(legGeo, frameMat);
-        legBack.position.set(side * 4.8, 10.5, 4.5);
-        legBack.rotation.x = -0.2;
+        legBack.position.set(side * 6.4, 10.5, 5.2);
+        legBack.rotation.x = -0.22;
         rideBase.add(legFront, legBack);
       }
 
-      const pivotAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 11.2, 14), goldTrimMat);
+      const pivotAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 14.0, 14), goldTrimMat);
       pivotAxle.rotation.z = Math.PI / 2;
       pivotAxle.position.set(0, pivotY, 0);
       rideBase.add(pivotAxle);
