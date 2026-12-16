@@ -587,5 +587,41 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     }
   }
 
+  // 10. Lively Park Visitors & Families strolling the Blue Sky promenade (lightweight shared geometry)
+  const guestSkinMat = new THREE.MeshStandardMaterial({ color: 0xe6b89c, roughness: 0.7 });
+  const guestPantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+  const guestShirtColors = [0xf43f5e, 0x38bdf8, 0xfbbf24, 0x34d399, 0xa78bfa, 0xf97316];
+  const guestShirtMats = guestShirtColors.map(
+    (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.6 })
+  );
+  const gHeadGeo = new THREE.SphereGeometry(0.22, 8, 8);
+  const gBodyGeo = new THREE.BoxGeometry(0.46, 0.72, 0.26);
+  const gLegsGeo = new THREE.BoxGeometry(0.4, 0.72, 0.24);
+
+  const visitorCoords: [number, number][] = [
+    [-16, 18], [-14.8, 18.6], [15, 20], [16.2, 19.4],
+    [-22, -14], [-20.8, -13.2], [20, -16], [21.2, -15.4],
+    [-8, 28], [-6.8, 28.4], [10, 26], [11.2, 26.8],
+    [18, 66], [20, 67], [28, 72], [-18, 74],
+  ];
+  visitorCoords.forEach(([vx, vz], idx) => {
+    const person = new THREE.Group();
+    const isKid = idx % 5 === 1;
+    const scale = isKid ? 0.72 : 1.0;
+
+    const legs = new THREE.Mesh(gLegsGeo, guestPantsMat);
+    legs.position.y = 0.36;
+    const body = new THREE.Mesh(gBodyGeo, guestShirtMats[idx % guestShirtMats.length]);
+    body.position.y = 1.06;
+    const head = new THREE.Mesh(gHeadGeo, guestSkinMat);
+    head.position.y = 1.62;
+
+    person.add(legs, body, head);
+    person.scale.setScalar(scale);
+    person.position.set(vx, groundY, vz);
+    person.rotation.y = (idx * 1.3) % (Math.PI * 2);
+    group.add(person);
+  });
+
   return { group, ferrisWheel, christmasTree, textures };
 }

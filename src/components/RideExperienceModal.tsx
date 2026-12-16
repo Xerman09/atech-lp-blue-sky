@@ -260,12 +260,14 @@ export function RideExperienceModal({
   const canvasHostRef = useRef<HTMLDivElement>(null);
   const actionActiveRef = useRef(false);
   const pausedRef = useRef(false);
+  const dropPovRef = useRef(false);
   const lookOffsetRef = useRef({ x: 0, y: 0 });
   const isDraggingRef = useRef(false);
   const lastPointerRef = useRef({ x: 0, y: 0 });
 
   const [actionActive, setActionActive] = useState(false);
   const [paused, setPaused] = useState(false);
+  const [dropPov, setDropPov] = useState(false);
   const [hud, setHud] = useState({
     label1: 'Altitude',
     val1: '18m',
@@ -279,10 +281,16 @@ export function RideExperienceModal({
   useEffect(() => {
     setActionActive(false);
     setPaused(false);
+    setDropPov(false);
     actionActiveRef.current = false;
     pausedRef.current = false;
+    dropPovRef.current = false;
     lookOffsetRef.current = { x: 0, y: 0 };
   }, [rideId]);
+
+  useEffect(() => {
+    dropPovRef.current = dropPov;
+  }, [dropPov]);
 
   useEffect(() => {
     actionActiveRef.current = actionActive;
@@ -1013,6 +1021,21 @@ export function RideExperienceModal({
       const harnessBarGeo = new THREE.TorusGeometry(0.34, 0.065, 8, 16, Math.PI);
       const footBarGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.72, 6);
 
+      // Stylized 3D riders seated around the Drop Tower gondola (arms raise in excitement during free-fall!)
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b89c, roughness: 0.7 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+      const jacketColors = [0x38bdf8, 0xfbbf24, 0xf43f5e, 0x34d399, 0xa78bfa, 0xfb923c];
+      const jacketMats = jacketColors.map(
+        (c) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.55 })
+      );
+      const riderHeadGeo = new THREE.SphereGeometry(0.21, 10, 10);
+      const riderTorsoGeo = new THREE.BoxGeometry(0.46, 0.56, 0.28);
+      const riderLegGeo = new THREE.CylinderGeometry(0.075, 0.065, 0.56, 6);
+      const riderArmGeo = new THREE.CylinderGeometry(0.06, 0.055, 0.5, 6);
+
+      const riderArms: THREE.Object3D[] = [];
+      let povSeatGroup: THREE.Group | null = null;
+
       for (let i = 0; i < 12; i++) {
         const a = (i / 12) * Math.PI * 2;
         const seatGroup = new THREE.Group();
@@ -1035,6 +1058,44 @@ export function RideExperienceModal({
         footrest.position.set(0, -1.35, 0.52);
 
         seatGroup.add(backrest, cushion, headrest, harness, footrest);
+
+        // Seat 0 is the player's POV seat; populate seats 1..11 with lively 3D riders!
+        if (i === 0) {
+          povSeatGroup = seatGroup;
+        } else {
+          const jMat = jacketMats[i % jacketMats.length];
+          const rider = new THREE.Group();
+
+          const head = new THREE.Mesh(riderHeadGeo, skinMat);
+          head.position.set(0, 0.02, 0.24);
+
+          const torso = new THREE.Mesh(riderTorsoGeo, jMat);
+          torso.position.set(0, -0.48, 0.24);
+
+          const leftLeg = new THREE.Mesh(riderLegGeo, pantsMat);
+          leftLeg.position.set(-0.14, -1.04, 0.56);
+          leftLeg.rotation.x = 0.25;
+          const rightLeg = leftLeg.clone();
+          rightLeg.position.x = 0.14;
+
+          // Pivoted arms so riders throw hands up during FREE-FALL!
+          const leftArmPivot = new THREE.Group();
+          leftArmPivot.position.set(-0.29, -0.28, 0.24);
+          const leftArm = new THREE.Mesh(riderArmGeo, jMat);
+          leftArm.position.set(0, -0.22, 0.1);
+          leftArmPivot.add(leftArm);
+
+          const rightArmPivot = new THREE.Group();
+          rightArmPivot.position.set(0.29, -0.28, 0.24);
+          const rightArm = new THREE.Mesh(riderArmGeo, jMat);
+          rightArm.position.set(0, -0.22, 0.1);
+          rightArmPivot.add(rightArm);
+
+          riderArms.push(leftArmPivot, rightArmPivot);
+          rider.add(head, torso, leftLeg, rightLeg, leftArmPivot, rightArmPivot);
+          seatGroup.add(rider);
+        }
+
         seatGroup.position.set(Math.cos(a) * 3.55, -0.1, Math.sin(a) * 3.55);
         seatGroup.lookAt(Math.cos(a) * 12, -0.1, Math.sin(a) * 12);
         gondola.add(seatGroup);
@@ -1099,30 +1160,52 @@ export function RideExperienceModal({
           gondolaGlowMat.color.setHex(0xf3a257);
         }
 
+        // Animate riders' arms (raise hands in excitement during FREE-FALL!)
+        const targetArmRot = phase === 'drop' ? -2.75 : phase === 'hold' ? -0.45 : -0.15;
+        for (const arm of riderArms) {
+          arm.rotation.x = THREE.MathUtils.lerp(arm.rotation.x, targetArmRot, Math.min(1, dt * 10));
+        }
+
         // Dynamic FOV rush & subtle shake during free-fall
-        const targetFov = phase === 'drop' ? 74 : phase === 'hold' ? 58 : 62;
+        const targetFov = phase === 'drop' ? (dropPovRef.current ? 80 : 74) : phase === 'hold' ? 60 : 64;
         if (Math.abs(camera.fov - targetFov) > 0.1) {
           camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 6);
           camera.updateProjectionMatrix();
         }
-        const shake = phase === 'drop' ? Math.sin(elapsed * 45) * 0.12 : 0;
+        const shake = phase === 'drop' ? Math.sin(elapsed * 45) * 0.1 : 0;
 
-        // Cinematic tracking camera showing the ENTIRE 23m Drop Tower, 12-seat gondola, & park skyline
-        const orbitAngle = -0.55 + lookOffsetRef.current.x * 1.8 + Math.sin(elapsed * 0.18) * 0.22;
-        const camDist = 20.5;
-        smoothCamY = THREE.MathUtils.lerp(
-          smoothCamY,
-          Math.max(5.5, height + 2.5 + lookOffsetRef.current.y * 8),
-          Math.min(1, dt * (phase === 'drop' ? 12 : 4))
-        );
+        if (dropPovRef.current && povSeatGroup) {
+          // Seat POV: sit directly in Seat #1 looking out over the harness, footrest & Blue Sky park!
+          gondola.updateMatrixWorld(true);
+          const eyePos = new THREE.Vector3(shake * 0.4, 0.12, 0.52);
+          povSeatGroup.localToWorld(eyePos);
+          const lookPt = new THREE.Vector3(
+            lookOffsetRef.current.x * 16,
+            (phase === 'drop' ? -6.5 : -2.2) + lookOffsetRef.current.y * 8,
+            18
+          );
+          povSeatGroup.localToWorld(lookPt);
+          camera.position.copy(eyePos);
+          camera.up.set(0, 1, 0);
+          camera.lookAt(lookPt);
+        } else {
+          // Tower Cam: cinematic tracking view showing the entire 23m Drop Tower, 12-seat gondola + riders
+          const orbitAngle = -0.55 + lookOffsetRef.current.x * 1.8 + Math.sin(elapsed * 0.18) * 0.22;
+          const camDist = 17.5;
+          smoothCamY = THREE.MathUtils.lerp(
+            smoothCamY,
+            Math.max(5.5, height + 2.0 + lookOffsetRef.current.y * 8),
+            Math.min(1, dt * (phase === 'drop' ? 12 : 4))
+          );
 
-        camera.position.set(
-          Math.sin(orbitAngle) * camDist + shake,
-          smoothCamY,
-          Math.cos(orbitAngle) * camDist
-        );
-        camera.up.set(0, 1, 0);
-        camera.lookAt(0, Math.max(4, height * 0.92), 0);
+          camera.position.set(
+            Math.sin(orbitAngle) * camDist + shake,
+            smoothCamY,
+            Math.cos(orbitAngle) * camDist
+          );
+          camera.up.set(0, 1, 0);
+          camera.lookAt(0, Math.max(3.5, height * 0.94), 0);
+        }
 
         if (parkWorld) {
           parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
@@ -1427,6 +1510,23 @@ export function RideExperienceModal({
                     : activeMeta.primaryActionLabel}
                 </span>
               </button>
+
+              {rideId === 'drop-tower' && (
+                <button
+                  type="button"
+                  onClick={() => setDropPov((prev) => !prev)}
+                  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border font-label text-label-sm transition-colors ${
+                    dropPov
+                      ? 'bg-accent-sky text-light-primary border-accent-sky'
+                      : 'bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-body-md" aria-hidden="true">
+                    {dropPov ? 'videocam' : 'visibility'}
+                  </span>
+                  <span>{dropPov ? 'Tower Cam' : 'Seat POV'}</span>
+                </button>
+              )}
 
               <button
                 type="button"
