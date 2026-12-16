@@ -1018,11 +1018,19 @@ export function RideExperienceModal({
           }
         }
 
+        // Dynamic FOV rush & subtle wind shake during free-fall plunge
+        const targetFov = phase === 'drop' ? 78 : phase === 'hold' ? 62 : 65;
+        if (Math.abs(camera.fov - targetFov) > 0.1) {
+          camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 6);
+          camera.updateProjectionMatrix();
+        }
+        const shakeX = phase === 'drop' ? Math.sin(elapsed * 48) * 0.06 : 0;
+
         // Rider faces south-east over the Blue Sky plaza, entrance arch & St. Vincent Ferrer horizon
         carriage.position.set(0, height, 0.4);
-        camera.position.set(0, height + 0.12, 0.4);
+        camera.position.set(shakeX, height + 0.12, 0.4);
         camera.up.set(0, 1, 0);
-        const pitchDown = phase === 'drop' ? -8 : -4;
+        const pitchDown = phase === 'drop' ? -10 : -4;
         camera.lookAt(
           10 + lookOffsetRef.current.x * 16,
           Math.max(1.0, height + pitchDown + lookOffsetRef.current.y * 7),

@@ -166,18 +166,23 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   ground.position.y = groundY;
   group.add(ground);
 
+  // Smooth, organic rolling Pangasinan mountain ridges along the distant horizon (no sharp cones!)
   const hillMat = new THREE.MeshStandardMaterial({
-    color: 0x102e24,
+    color: 0x0f2b22,
     roughness: 0.95,
     metalness: 0.0,
   });
-  for (let i = 0; i < 12; i++) {
-    const a = (i / 12) * Math.PI * 2;
-    const dist = 145 + (i % 3) * 18;
-    const hillR = 28 + (i % 4) * 10;
-    const hillH = 12 + (i % 3) * 7;
-    const hill = new THREE.Mesh(new THREE.ConeGeometry(hillR, hillH, 8), hillMat);
-    hill.position.set(Math.cos(a) * dist, groundY + hillH / 2 - 2, Math.sin(a) * dist);
+  const hillGeo = new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI * 0.55);
+  for (let i = 0; i < 14; i++) {
+    const a = (i / 14) * Math.PI * 2;
+    const dist = 152 + (i % 3) * 16;
+    const hill = new THREE.Mesh(hillGeo, hillMat);
+    const sx = 34 + (i % 4) * 12;
+    const sy = 10 + (i % 3) * 6;
+    const sz = 28 + (i % 3) * 10;
+    hill.scale.set(sx, sy, sz);
+    hill.position.set(Math.cos(a) * dist, groundY - 1.5, Math.sin(a) * dist);
+    hill.rotation.y = a;
     group.add(hill);
   }
 
@@ -383,21 +388,29 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     group.add(stall);
   }
 
-  // 7. Authentic St. Vincent Ferrer Bamboo Statue & Prayer Park (to the EAST, matching real Bayambang map)
+  // 7. Authentic St. Vincent Ferrer Bamboo Statue & Prayer Park (warmly floodlit, matching real Bayambang landmark)
   const monument = new THREE.Group();
-  const bambooDarkMat = new THREE.MeshStandardMaterial({
-    color: 0x5c3e2b,
-    emissive: 0x26150a,
-    emissiveIntensity: 0.45,
+  const bambooLitMat = new THREE.MeshStandardMaterial({
+    color: 0xa47551,
+    emissive: 0x4f2f16,
+    emissiveIntensity: 0.72,
+    roughness: 0.62,
+    metalness: 0.15,
+  });
+  const bambooAccentMat = new THREE.MeshStandardMaterial({
+    color: 0x875c3c,
+    emissive: 0x3b220f,
+    emissiveIntensity: 0.55,
     roughness: 0.68,
-    metalness: 0.12,
   });
   const stoneBaseMat = new THREE.MeshStandardMaterial({
-    color: 0x4b4640,
-    roughness: 0.85,
+    color: 0x6b6258,
+    emissive: 0x261f18,
+    emissiveIntensity: 0.35,
+    roughness: 0.8,
   });
   const lawnMoundMat = new THREE.MeshStandardMaterial({
-    color: 0x1a4a33,
+    color: 0x1e563b,
     roughness: 0.9,
   });
 
@@ -408,62 +421,74 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   baseLower.position.y = 6.2;
   const baseDome = new THREE.Mesh(
     new THREE.SphereGeometry(9.5, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.42),
-    bambooDarkMat
+    bambooAccentMat
   );
   baseDome.position.y = 7.4;
 
   // Sculpted Dominican robe & torso
-  const robeLower = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.2, 20, 14), bambooDarkMat);
+  const robeLower = new THREE.Mesh(new THREE.CylinderGeometry(3.0, 5.0, 20, 14), bambooLitMat);
   robeLower.position.y = 20.5;
-  const torso = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.2, 10.5, 14), bambooDarkMat);
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(3.4, 3.0, 10.5, 14), bambooLitMat);
   torso.position.y = 35.0;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(2.35, 14, 14), bambooDarkMat);
-  head.position.set(0, 42.6, 0.3);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(2.25, 14, 14), bambooLitMat);
+  head.position.set(0, 42.4, 0.3);
 
   // Iconic raised right arm pointing heavenward
-  const rightUpperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, 8.2, 10), bambooDarkMat);
-  rightUpperArm.position.set(-4.1, 41.2, 0.5);
-  rightUpperArm.rotation.z = 0.42;
-  const rightForearm = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.92, 7.6, 10), bambooDarkMat);
-  rightForearm.position.set(-5.7, 48.0, 0.7);
-  rightForearm.rotation.z = 0.12;
+  const rightUpperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.2, 8.0, 10), bambooLitMat);
+  rightUpperArm.position.set(-3.8, 41.0, 0.5);
+  rightUpperArm.rotation.z = 0.38;
+  const rightForearm = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.88, 7.5, 10), bambooLitMat);
+  rightForearm.position.set(-5.2, 47.6, 0.7);
+  rightForearm.rotation.z = 0.1;
 
   // Left arm holding open scripture at chest
-  const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.15, 7.5, 10), bambooDarkMat);
-  leftArm.position.set(3.6, 35.2, 1.2);
+  const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.1, 7.2, 10), bambooLitMat);
+  leftArm.position.set(3.4, 35.2, 1.2);
   leftArm.rotation.z = -0.35;
   leftArm.rotation.x = 0.35;
 
-  // Iconic sweeping twin angel wings behind shoulders
+  // Sleek, tall sculpted angel wings tapering gracefully along his back (matching real sculpture)
   const wingShape = new THREE.Shape();
   wingShape.moveTo(0, 0);
-  wingShape.bezierCurveTo(6.5, 6.5, 13.5, 5.0, 15.0, -3.5);
-  wingShape.bezierCurveTo(13.5, -13.0, 7.5, -18.5, 1.5, -19.5);
-  wingShape.bezierCurveTo(3.5, -11.5, 2.5, -5.5, 0, 0);
+  wingShape.bezierCurveTo(3.2, 5.2, 7.6, 4.2, 8.8, -3.0);
+  wingShape.bezierCurveTo(7.8, -11.5, 4.4, -18.0, 1.0, -21.0);
+  wingShape.bezierCurveTo(2.4, -12.0, 1.8, -5.5, 0, 0);
   const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
-    depth: 1.0,
+    depth: 0.9,
     bevelEnabled: false,
   });
 
-  const rightWing = new THREE.Mesh(wingGeo, bambooDarkMat);
-  rightWing.position.set(-1.2, 37.5, -2.6);
-  rightWing.rotation.y = Math.PI + 0.32;
-  const leftWing = new THREE.Mesh(wingGeo, bambooDarkMat);
-  leftWing.position.set(1.2, 37.5, -2.6);
-  leftWing.rotation.y = -0.32;
+  const rightWing = new THREE.Mesh(wingGeo, bambooAccentMat);
+  rightWing.position.set(-1.1, 38.2, -2.5);
+  rightWing.rotation.y = Math.PI + 0.42;
+  const leftWing = new THREE.Mesh(wingGeo, bambooAccentMat);
+  leftWing.position.set(1.1, 38.2, -2.5);
+  leftWing.rotation.y = -0.42;
 
-  // Curved Prayer Park Pavilion beside the statue base
-  const prayerPavilion = new THREE.Mesh(
-    new THREE.CylinderGeometry(16, 16, 5.2, 20, 1, true, -0.55, 1.1),
+  // Curved Prayer Park Pavilion with warm lit windows & golden roof trim
+  const prayerPavGroup = new THREE.Group();
+  const prayerPavBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(16, 16, 5.0, 20, 1, true, -0.55, 1.1),
     new THREE.MeshStandardMaterial({
       color: 0xd9c7ad,
-      emissive: 0x4a3418,
-      emissiveIntensity: 0.35,
+      emissive: 0x4f381c,
+      emissiveIntensity: 0.55,
       side: THREE.DoubleSide,
-      roughness: 0.7,
+      roughness: 0.65,
     })
   );
-  prayerPavilion.position.set(-18, 2.8, 12);
+  const prayerPavWindows = new THREE.Mesh(
+    new THREE.CylinderGeometry(16.12, 16.12, 2.0, 20, 1, true, -0.48, 0.96),
+    new THREE.MeshBasicMaterial({ color: 0xffd599, side: THREE.DoubleSide })
+  );
+  prayerPavWindows.position.y = -0.3;
+  const prayerPavRoof = new THREE.Mesh(
+    new THREE.CylinderGeometry(16.5, 16.5, 0.6, 20, 1, true, -0.58, 1.16),
+    new THREE.MeshBasicMaterial({ color: 0xf3a257, side: THREE.DoubleSide })
+  );
+  prayerPavRoof.position.y = 2.6;
+  prayerPavGroup.add(prayerPavBody, prayerPavWindows, prayerPavRoof);
+  prayerPavGroup.position.set(-18, 2.8, 12);
 
   // Illuminated plaque (no extra dynamic PointLight for 60fps shader performance)
   const monSignTex = createMarqueeTexture('ST. VINCENT FERRER', '#F3A257', '#2b1b12');
@@ -487,7 +512,7 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     leftArm,
     rightWing,
     leftWing,
-    prayerPavilion,
+    prayerPavGroup,
     monSign
   );
   // Positioned directly EAST-SOUTHEAST matching the real Google Maps "St. V..." location
