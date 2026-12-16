@@ -372,6 +372,14 @@ export function RideExperienceModal({
       ground.position.y = 0;
       scene.add(ground);
     } else {
+      const skyTex = createTwilightSkyTexture();
+      disposables.push(skyTex);
+      const skyDome = new THREE.Mesh(
+        new THREE.SphereGeometry(240, 32, 24),
+        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
+      );
+      scene.add(skyDome);
+
       parkWorld = buildBlueSkyParkWorld(season, 0);
       scene.add(parkWorld.group);
       disposables.push(...parkWorld.textures);
@@ -408,15 +416,6 @@ export function RideExperienceModal({
     let updateRide: (dt: number, elapsed: number) => void = () => {};
 
     if (rideId === 'coaster') {
-      // Rich twilight sunset gradient sky dome
-      const skyTex = createTwilightSkyTexture();
-      disposables.push(skyTex);
-      const skyDome = new THREE.Mesh(
-        new THREE.SphereGeometry(240, 32, 24),
-        new THREE.MeshBasicMaterial({ map: skyTex, side: THREE.BackSide, fog: false })
-      );
-      scene.add(skyDome);
-
       // Guaranteed non-intersecting perimeter coaster curve + banked frames
       const curve = buildMonotonicCoasterCurve();
       const segments = 320;
@@ -715,83 +714,180 @@ export function RideExperienceModal({
         }
       };
     } else if (rideId === 'pirate-ship') {
-      // Giant A-frame support & glowing lanterns
+      // Position the 40-Seat Pirate Ship in a clear central plaza area facing the Ferris Wheel & open sky
+      const siteOrigin = new THREE.Vector3(0, 0, 4);
+      const pivotY = 21;
+
       const frameMat = new THREE.MeshStandardMaterial({
         color: 0x163963,
-        metalness: 0.8,
-        roughness: 0.3,
-      });
-      const pivotY = 22;
-      const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 14, 10), frameMat);
-      beam.rotation.x = Math.PI / 2;
-      beam.position.set(0, pivotY, 0);
-      scene.add(beam);
-
-      // Ship bow visual in front of rider
-      const shipGroup = new THREE.Group();
-      shipGroup.position.set(0, pivotY, 0);
-      const hullMat = new THREE.MeshStandardMaterial({
-        color: 0x5c2b0e,
-        roughness: 0.55,
-        metalness: 0.25,
+        metalness: 0.82,
+        roughness: 0.25,
       });
       const goldTrimMat = new THREE.MeshStandardMaterial({
         color: 0xf3a257,
         emissive: 0x8a4d10,
-        emissiveIntensity: 0.4,
-        metalness: 0.8,
+        emissiveIntensity: 0.5,
+        metalness: 0.85,
         roughness: 0.2,
       });
+      const hullMat = new THREE.MeshStandardMaterial({
+        color: 0x4d220c,
+        roughness: 0.55,
+        metalness: 0.2,
+      });
+      const deckMat = new THREE.MeshStandardMaterial({
+        color: 0x6e3a1c,
+        roughness: 0.72,
+      });
+      const seatMat = new THREE.MeshStandardMaterial({
+        color: 0xb6240e,
+        roughness: 0.45,
+        metalness: 0.25,
+      });
+      const chromeMat = new THREE.MeshStandardMaterial({
+        color: 0xdce7f5,
+        metalness: 0.9,
+        roughness: 0.15,
+      });
+      const lanternMat = new THREE.MeshBasicMaterial({ color: 0xffe0a3 });
 
-      const deck = new THREE.Mesh(new THREE.BoxGeometry(5.5, 0.6, 16), hullMat);
-      deck.position.set(0, -17.5, 0);
-      const bow = new THREE.Mesh(new THREE.ConeGeometry(2.8, 5, 6), goldTrimMat);
-      bow.rotation.x = -Math.PI / 2;
-      bow.position.set(0, -16.2, -10);
-      const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 15, 8), goldTrimMat);
-      mast.position.set(0, -9.5, -2.5);
-      shipGroup.add(deck, bow, mast);
-      scene.add(shipGroup);
+      // Twin A-frame steel support towers flanking the ship
+      const rideBase = new THREE.Group();
+      rideBase.position.copy(siteOrigin);
+      rideBase.rotation.y = 0.28; // Aim cleanly toward the illuminated Ferris Wheel & open horizon
+      scene.add(rideBase);
 
-      // Park plaza rings below
-      const plazaMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
-      for (let i = 0; i < 12; i++) {
-        const a = (i / 12) * Math.PI * 2;
-        const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.45, 10, 10), plazaMat);
-        lamp.position.set(Math.cos(a) * 28, 3.5, Math.sin(a) * 28);
-        scene.add(lamp);
+      const legGeo = new THREE.CylinderGeometry(0.32, 0.48, 24, 10);
+      for (const side of [-1, 1]) {
+        const legFront = new THREE.Mesh(legGeo, frameMat);
+        legFront.position.set(side * 4.8, 10.5, -4.5);
+        legFront.rotation.x = 0.2;
+        const legBack = new THREE.Mesh(legGeo, frameMat);
+        legBack.position.set(side * 4.8, 10.5, 4.5);
+        legBack.rotation.x = -0.2;
+        rideBase.add(legFront, legBack);
       }
 
+      const pivotAxle = new THREE.Mesh(new THREE.CylinderGeometry(0.45, 0.45, 11.2, 14), goldTrimMat);
+      pivotAxle.rotation.z = Math.PI / 2;
+      pivotAxle.position.set(0, pivotY, 0);
+      rideBase.add(pivotAxle);
+
+      // Swinging Galleon Pendulum Assembly
+      const shipGroup = new THREE.Group();
+      shipGroup.position.set(0, pivotY, 0);
+      rideBase.add(shipGroup);
+
+      // Twin side suspension arms (so center view stays 100% unobstructed!)
+      const armGeo = new THREE.CylinderGeometry(0.18, 0.22, 16.5, 8);
+      for (const side of [-1, 1]) {
+        const armFront = new THREE.Mesh(armGeo, frameMat);
+        armFront.position.set(side * 3.1, -8.2, -1.8);
+        armFront.rotation.x = -0.1;
+        const armBack = new THREE.Mesh(armGeo, frameMat);
+        armBack.position.set(side * 3.1, -8.2, 1.8);
+        armBack.rotation.x = 0.1;
+        shipGroup.add(armFront, armBack);
+      }
+
+      // Sculpted wooden galleon deck & curved hull bottom
+      const deckY = -16.8;
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.45, 16.5), deckMat);
+      deck.position.set(0, deckY, 0);
+      shipGroup.add(deck);
+
+      // Raised curved side gunwales + glowing golden trim + lantern garlands
+      for (const side of [-1, 1]) {
+        const wall = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.45, 16.8), hullMat);
+        wall.position.set(side * 2.5, deckY + 0.85, 0);
+        wall.rotation.z = side * -0.14;
+        shipGroup.add(wall);
+
+        const railTrim = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.18, 17.0), goldTrimMat);
+        railTrim.position.set(side * 2.6, deckY + 1.58, 0);
+        shipGroup.add(railTrim);
+
+        // Warm glowing lanterns spaced along both ship rails
+        for (let z = -7; z <= 7; z += 2.8) {
+          const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), lanternMat);
+          lantern.position.set(side * 2.65, deckY + 1.85, z);
+          shipGroup.add(lantern);
+        }
+      }
+
+      // Tapered wooden prow & ornate golden bowsprit extending forward
+      const prowLeft = new THREE.Mesh(new THREE.BoxGeometry(0.32, 1.75, 4.4), hullMat);
+      prowLeft.position.set(-1.35, deckY + 1.05, -9.8);
+      prowLeft.rotation.y = -0.56;
+      const prowRight = prowLeft.clone();
+      prowRight.position.x = 1.35;
+      prowRight.rotation.y = 0.56;
+
+      const bowCap = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.4, 3.6), deckMat);
+      bowCap.position.set(0, deckY + 0.5, -9.4);
+      bowCap.rotation.x = 0.16;
+
+      const bowsprit = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.24, 6.2, 10), goldTrimMat);
+      bowsprit.rotation.x = Math.PI / 2 - 0.38;
+      bowsprit.position.set(0, deckY + 2.35, -12.6);
+
+      const figureheadGlow = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), lanternMat);
+      figureheadGlow.position.set(0, deckY + 3.45, -15.3);
+      shipGroup.add(prowLeft, prowRight, bowCap, bowsprit, figureheadGlow);
+
+      // Tiered crimson passenger bench rows & chrome lap bars ahead of the rider
+      for (let row = 0; row < 4; row++) {
+        const zPos = 1.5 - row * 2.5;
+        const bench = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.72, 0.45), seatMat);
+        bench.position.set(0, deckY + 0.62, zPos);
+        const lapBar = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 4.1, 8), chromeMat);
+        lapBar.rotation.z = Math.PI / 2;
+        lapBar.position.set(0, deckY + 1.02, zPos - 0.45);
+        shipGroup.add(bench, lapBar);
+      }
+
+      const deckLight = new THREE.PointLight(0xffcf87, 18, 22, 1.5);
+      deckLight.position.set(0, deckY + 3.5, -3);
+      shipGroup.add(deckLight);
+
       let swingPhase = 0;
-      let currentAmp = 0.55;
+      let currentAmp = 0.58;
+      const worldCam = new THREE.Vector3();
+      const worldLook = new THREE.Vector3();
 
       updateRide = (dt, elapsed) => {
-        const targetAmp = actionActiveRef.current ? 1.24 : 0.72; // up to ~71 degrees!
+        const targetAmp = actionActiveRef.current ? 1.24 : 0.72;
         currentAmp = THREE.MathUtils.lerp(currentAmp, targetAmp, dt * 1.4);
         if (!pausedRef.current) {
           swingPhase += dt * 1.45;
         }
         const angle = Math.sin(swingPhase) * currentAmp;
         shipGroup.rotation.x = angle;
+        shipGroup.updateMatrixWorld(true);
 
-        // Place camera at stern looking forward over the rising/plunging bow
-        const localCam = new THREE.Vector3(0, -15.6, 5.2).applyAxisAngle(
-          new THREE.Vector3(1, 0, 0),
-          angle
+        // Seat rider cleanly in the raised back row looking over the rows, bowsprit & Ferris Wheel
+        worldCam.set(0, deckY + 2.25, 5.2);
+        shipGroup.localToWorld(worldCam);
+
+        worldLook.set(
+          lookOffsetRef.current.x * 10,
+          deckY + 2.5 + lookOffsetRef.current.y * 5,
+          -20
         );
-        const localLook = new THREE.Vector3(
-          lookOffsetRef.current.x * 8,
-          -15.4 + lookOffsetRef.current.y * 4,
-          -18
-        ).applyAxisAngle(new THREE.Vector3(1, 0, 0), angle);
+        shipGroup.localToWorld(worldLook);
 
-        camera.position.set(localCam.x, pivotY + localCam.y, localCam.z);
-        camera.lookAt(localLook.x, pivotY + localLook.y, localLook.z);
+        camera.position.copy(worldCam);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(worldLook);
+
+        if (parkWorld) {
+          parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+        }
 
         if (elapsed - lastHudTick > 0.08) {
           lastHudTick = elapsed;
           const deg = Math.round(Math.abs(THREE.MathUtils.radToDeg(angle)));
-          const alt = Math.round(4 + (1 - Math.cos(angle)) * 15);
+          const alt = Math.round(4 + (1 - Math.cos(angle)) * 16);
           const g = (1 + Math.abs(Math.cos(swingPhase)) * currentAmp * 1.4).toFixed(1);
           setHud({
             label1: 'Swing Arc',
