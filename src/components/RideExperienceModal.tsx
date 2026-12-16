@@ -11,7 +11,8 @@ export type ExperienceRideId =
   | 'ferris-wheel'
   | 'space-bumpers'
   | 'grand-carousel'
-  | 'byb-express';
+  | 'byb-express'
+  | 'loop-express';
 
 interface RideExperienceModalProps {
   rideId: ExperienceRideId | null;
@@ -103,6 +104,15 @@ const RIDE_LIST: RideMeta[] = [
     tagline: 'Tour the entire Blue Sky & BYB Metro loop aboard our classic twilight locomotive.',
     primaryActionLabel: 'Express Speed (2×)',
     primaryActionActiveLabel: 'Scenic Cruise (1×)',
+  },
+  {
+    id: 'loop-express',
+    name: 'Loop Express Convoy',
+    shortName: 'Loop Express',
+    icon: 'directions_car',
+    tagline: 'Ride the yellow mini-jeep behind the convoy trucks on the elevated blue deck loop!',
+    primaryActionLabel: 'Fast Convoy (2×)',
+    primaryActionActiveLabel: 'Family Cruise (1×)',
   },
 ];
 
@@ -1957,6 +1967,258 @@ export function RideExperienceModal({
             val2: `${Math.round(p * 100)}%`,
             label3: 'Passing',
             val3: stationName,
+          });
+        }
+      };
+    } else if (rideId === 'loop-express') {
+      // Elevated royal-blue & white fenced deck convoy loop (Yellow Jeep, Sky-Blue Truck, Pink Cruiser)
+      const deckPts: THREE.Vector3[] = [];
+      const loopSamples = 20;
+      for (let i = 0; i < loopSamples; i++) {
+        const a = (i / loopSamples) * Math.PI * 2;
+        const rx = 20 + Math.cos(a * 2) * 3.5;
+        const rz = 13 + Math.sin(a * 2) * 2.5;
+        // Smooth gentle ramp rising to 5.6m overpass & dipping to 2.0m loading deck
+        const y = 3.8 + Math.sin(a) * 1.8;
+        deckPts.push(new THREE.Vector3(Math.cos(a) * rx, y, Math.sin(a) * rz));
+      }
+      const deckCurve = new THREE.CatmullRomCurve3(deckPts, true, 'catmullrom', 0.5);
+
+      const deckMat = new THREE.MeshStandardMaterial({
+        color: 0x334155,
+        roughness: 0.75,
+        metalness: 0.2,
+      });
+      const fasciaBlueMat = new THREE.MeshStandardMaterial({
+        color: 0x0a3d6b,
+        emissive: 0x072447,
+        emissiveIntensity: 0.45,
+        roughness: 0.35,
+      });
+      const fenceWhiteMat = new THREE.MeshStandardMaterial({
+        color: 0xf1f5f9,
+        emissive: 0x334155,
+        emissiveIntensity: 0.25,
+        roughness: 0.4,
+      });
+      const supportMat = new THREE.MeshStandardMaterial({
+        color: 0x0f2a4a,
+        metalness: 0.75,
+        roughness: 0.35,
+      });
+      const starLedMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
+
+      // Build segmented elevated deck roadbed + royal-blue star fascia + white side guardrails
+      const segs = 96;
+      const worldUp = new THREE.Vector3(0, 1, 0);
+      const deckSlabGeo = new THREE.BoxGeometry(3.4, 0.26, 1.55);
+      const fasciaGeo = new THREE.BoxGeometry(3.65, 0.52, 1.55);
+      const railPostGeo = new THREE.BoxGeometry(0.08, 0.85, 0.08);
+      const starGeo = new THREE.SphereGeometry(0.11, 6, 6);
+
+      const leftTopPts: THREE.Vector3[] = [];
+      const rightTopPts: THREE.Vector3[] = [];
+
+      for (let i = 0; i < segs; i++) {
+        const t = i / segs;
+        const p = deckCurve.getPointAt(t);
+        const tan = deckCurve.getTangentAt(t).normalize();
+        const right = new THREE.Vector3().crossVectors(tan, worldUp).normalize();
+
+        const slab = new THREE.Mesh(deckSlabGeo, deckMat);
+        slab.position.copy(p);
+        slab.lookAt(p.clone().add(tan));
+        scene.add(slab);
+
+        const fascia = new THREE.Mesh(fasciaGeo, fasciaBlueMat);
+        fascia.position.copy(p).add(new THREE.Vector3(0, -0.32, 0));
+        fascia.lookAt(p.clone().add(tan).add(new THREE.Vector3(0, -0.32, 0)));
+        scene.add(fascia);
+
+        leftTopPts.push(p.clone().addScaledVector(right, -1.68).add(new THREE.Vector3(0, 0.88, 0)));
+        rightTopPts.push(p.clone().addScaledVector(right, 1.68).add(new THREE.Vector3(0, 0.88, 0)));
+
+        if (i % 3 === 0) {
+          for (const side of [-1, 1]) {
+            const post = new THREE.Mesh(railPostGeo, fenceWhiteMat);
+            post.position.copy(p).addScaledVector(right, side * 1.68).add(new THREE.Vector3(0, 0.45, 0));
+            scene.add(post);
+
+            const star = new THREE.Mesh(starGeo, starLedMat);
+            star.position.copy(p).addScaledVector(right, side * 1.88).add(new THREE.Vector3(0, -0.32, 0));
+            scene.add(star);
+          }
+        }
+
+        if (i % 6 === 0) {
+          const colH = p.y - 0.35;
+          if (colH > 0.5) {
+            const col = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, colH, 8), supportMat);
+            col.position.set(p.x, colH / 2, p.z);
+            scene.add(col);
+          }
+        }
+      }
+
+      // Continuous white tubular handrails on both edges of the elevated deck
+      scene.add(
+        new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(leftTopPts, true), 120, 0.055, 6, true),
+          fenceWhiteMat
+        ),
+        new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rightTopPts, true), 120, 0.055, 6, true),
+          fenceWhiteMat
+        )
+      );
+
+      // Build colorful convoy fleet matching the real Loop Express photo (Yellow Jeep, Sky-Blue Truck, Pink Cruiser, Red Truck)
+      const tireMat = new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.85 });
+      const headLightMat = new THREE.MeshBasicMaterial({ color: 0xfff5d6 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: 0xe6b89c, roughness: 0.7 });
+
+      const buildConvoyVehicle = (
+        bodyHex: number,
+        accentHex: number,
+        isTruck: boolean,
+        isPlayerJeep: boolean
+      ) => {
+        const v = new THREE.Group();
+        const bMat = new THREE.MeshStandardMaterial({
+          color: bodyHex,
+          emissive: bodyHex,
+          emissiveIntensity: 0.18,
+          roughness: 0.35,
+          metalness: 0.25,
+        });
+        const aMat = new THREE.MeshStandardMaterial({ color: accentHex, roughness: 0.4 });
+
+        // 4 chunky wheels
+        const wGeo = new THREE.CylinderGeometry(0.32, 0.32, 0.24, 10);
+        for (const wz of [-0.72, 0.72]) {
+          for (const wx of [-0.78, 0.78]) {
+            const w = new THREE.Mesh(wGeo, tireMat);
+            w.rotation.z = Math.PI / 2;
+            w.position.set(wx, 0.32, wz);
+            v.add(w);
+          }
+        }
+
+        // Main body + front hood + grille + headlights
+        const lower = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.65, 2.35), bMat);
+        lower.position.y = 0.68;
+        const grille = new THREE.Mesh(new THREE.BoxGeometry(1.0, 0.38, 0.12), aMat);
+        grille.position.set(0, 0.68, 1.18);
+        const lLamp = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 8), headLightMat);
+        lLamp.position.set(-0.56, 0.72, 1.2);
+        const rLamp = lLamp.clone();
+        rLamp.position.x = 0.56;
+        v.add(lower, grille, lLamp, rLamp);
+
+        if (isTruck) {
+          const cab = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.78, 1.15), bMat);
+          cab.position.set(0, 1.32, -0.25);
+          const roof = new THREE.Mesh(new THREE.BoxGeometry(1.48, 0.14, 1.22), aMat);
+          roof.position.set(0, 1.74, -0.25);
+          v.add(cab, roof);
+        } else {
+          // Open-top Jeep roll-bar & interior blue seat!
+          const rollTop = new THREE.Mesh(new THREE.BoxGeometry(1.46, 0.12, 0.12), bMat);
+          rollTop.position.set(0, 1.56, 0.35);
+          const rollL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.62, 0.12), bMat);
+          rollL.position.set(-0.68, 1.25, 0.35);
+          const rollR = rollL.clone();
+          rollR.position.x = 0.68;
+          const seat = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.48, 0.32), aMat);
+          seat.position.set(0, 1.05, -0.62);
+          v.add(rollTop, rollL, rollR, seat);
+        }
+
+        if (isPlayerJeep) {
+          // Cute mini steering wheel in front of player
+          const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 8, 14), tireMat);
+          wheel.position.set(0, 1.16, 0.45);
+          wheel.rotation.x = -0.45;
+          v.add(wheel);
+        } else {
+          // Happy 3D kid passenger waving inside!
+          const kTorso = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.42, 0.24), aMat);
+          kTorso.position.set(0, 1.16, -0.15);
+          const kHead = new THREE.Mesh(new THREE.SphereGeometry(0.2, 8, 8), skinMat);
+          kHead.position.set(0, 1.52, -0.15);
+          v.add(kTorso, kHead);
+        }
+        return v;
+      };
+
+      const convoySpecs: [number, number, boolean, boolean][] = [
+        [0xfacc15, 0x0284c7, false, true],  // Player: Bright Yellow Mini-Jeep with blue seat!
+        [0x38bdf8, 0xfacc15, true, false],  // Sky-Blue Convoy Truck with yellow grille!
+        [0xf472b6, 0xfef08a, false, false], // Pink Mini-Cruiser
+        [0xef4444, 0xf3a257, true, false],  // Crimson Mini-Truck
+        [0x34d399, 0x00274a, false, false], // Emerald Mini-Jeep
+      ];
+
+      const convoyCars = convoySpecs.map(([b, a, isTruck, isPlayer]) => {
+        const mesh = buildConvoyVehicle(b, a, isTruck, isPlayer);
+        scene.add(mesh);
+        return mesh;
+      });
+
+      let convoyProgress = 0.1;
+      const jeepEye = new THREE.Vector3();
+      const jeepLook = new THREE.Vector3();
+
+      updateRide = (dt, elapsed) => {
+        const speedMult = actionActiveRef.current ? 2.0 : 1.0;
+        if (!pausedRef.current) {
+          convoyProgress = (convoyProgress + dt * 0.048 * speedMult) % 1;
+        }
+
+        const carGap = 0.045;
+        for (let i = 0; i < convoyCars.length; i++) {
+          // Put Sky-Blue Truck (i=1) slightly AHEAD of Player's Yellow Jeep (i=0) so you see the convoy right in front of you!
+          const offset = i === 0 ? 0 : i === 1 ? carGap : -(i - 1) * carGap;
+          const t = ((convoyProgress + offset) % 1 + 1) % 1;
+          const pos = deckCurve.getPointAt(t);
+          const ahead = deckCurve.getPointAt((t + 0.02) % 1);
+          convoyCars[i].position.set(pos.x, pos.y + 0.14, pos.z);
+          convoyCars[i].lookAt(ahead.x, ahead.y + 0.14, ahead.z);
+        }
+
+        // First-person POV inside the Yellow Mini-Jeep looking over the hood & steering wheel at the Sky-Blue Truck ahead!
+        const playerJeep = convoyCars[0];
+        playerJeep.updateMatrixWorld(true);
+        jeepEye.set(0, 1.72, -0.35);
+        playerJeep.localToWorld(jeepEye);
+
+        jeepLook.set(
+          lookOffsetRef.current.x * 12,
+          1.45 + lookOffsetRef.current.y * 5,
+          14
+        );
+        playerJeep.localToWorld(jeepLook);
+
+        camera.position.copy(jeepEye);
+        camera.up.set(0, 1, 0);
+        camera.lookAt(jeepLook);
+
+        if (parkWorld) {
+          parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
+          parkWorld.bybExpress.update(dt, 1.0);
+        }
+
+        if (elapsed - lastHudTick > 0.1) {
+          lastHudTick = elapsed;
+          const posNow = deckCurve.getPointAt(convoyProgress);
+          const kmh = Math.round(18 * speedMult);
+          setHud({
+            label1: 'Speed',
+            val1: `${kmh} km/h`,
+            label2: 'Deck',
+            val2: `${posNow.y.toFixed(1)}m`,
+            label3: 'Convoy',
+            val3: actionActiveRef.current ? 'TURBO 2×' : '5 VEHICLES',
           });
         }
       };

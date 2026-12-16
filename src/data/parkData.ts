@@ -127,6 +127,21 @@ export const RIDES: RideItem[] = [
       highlight: 'Grand Park Tour',
     },
   },
+  {
+    id: 'loop-express',
+    name: 'Loop Express',
+    category: 'family',
+    badge: 'Kids & Family',
+    badgeStyle: 'tertiary',
+    description:
+      'Cruise along an elevated royal-blue deck track in colorful mini-jeeps and convoy trucks built for kids and families.',
+    image: '/images/ride-loop-express.jpg',
+    alt: 'Loop Express elevated mini-jeep and convoy truck ride at Blue Sky Theme Park',
+    specs: {
+      intensity: 'Kids & Family · Deck Loop',
+      highlight: 'Mini-Jeeps & Convoy Trucks',
+    },
+  },
 ];
 
 export const PASS_OPTIONS: PassOption[] = [
