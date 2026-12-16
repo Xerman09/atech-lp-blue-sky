@@ -118,45 +118,57 @@ function buildCoasterCar(isLead: boolean): THREE.Group {
     roughness: 0.5,
   });
 
-  const hull = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.72, 2.3), bodyMat);
-  hull.position.y = 0.62;
+  // Steel wheel bogies gripping the twin rails cleanly underneath the chassis
+  const bogieMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, metalness: 0.8, roughness: 0.3 });
+  const bogie = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.22, 1.5), bogieMat);
+  bogie.position.y = 0.2;
+  car.add(bogie);
+
+  // Articulated steel coupler bar connecting cars smoothly
+  const coupler = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.8, 6), goldMat);
+  coupler.rotation.x = Math.PI / 2;
+  coupler.position.set(0, 0.34, -1.35);
+  car.add(coupler);
+
+  const hull = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.68, 2.25), bodyMat);
+  hull.position.y = 0.66;
   car.add(hull);
 
   if (isLead) {
-    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.78, 1.2, 16), bodyMat);
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.15, 16), bodyMat);
     nose.rotation.x = Math.PI / 2;
     nose.scale.set(1, 1, 0.55);
-    nose.position.set(0, 0.55, 1.55);
+    nose.position.set(0, 0.62, 1.52);
     car.add(nose);
 
     const lightMat = new THREE.MeshBasicMaterial({ color: 0xfff5d6 });
     const leftLight = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), lightMat);
-    leftLight.position.set(-0.45, 0.62, 1.5);
+    leftLight.position.set(-0.45, 0.68, 1.48);
     const rightLight = leftLight.clone();
     rightLight.position.x = 0.45;
     car.add(leftLight, rightLight);
   }
 
-  const trim = new THREE.Mesh(new THREE.BoxGeometry(1.56, 0.12, 2.32), goldMat);
-  trim.position.y = 0.72;
+  const trim = new THREE.Mesh(new THREE.BoxGeometry(1.58, 0.12, 2.28), goldMat);
+  trim.position.y = 0.78;
   car.add(trim);
 
   const seatBack = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.55, 0.24), darkMat);
-  seatBack.position.set(0, 1.12, -0.65);
+  seatBack.position.set(0, 1.18, -0.62);
   car.add(seatBack);
 
   const lapBar = new THREE.Mesh(
     new THREE.TorusGeometry(0.45, 0.05, 8, 16, Math.PI),
     goldMat
   );
-  lapBar.position.set(0, 1.02, 0.35);
+  lapBar.position.set(0, 1.08, 0.35);
   car.add(lapBar);
 
   const underglow = new THREE.Mesh(
     new THREE.BoxGeometry(1.2, 0.08, 1.9),
     new THREE.MeshBasicMaterial({ color: 0x81a9dd })
   );
-  underglow.position.y = 0.22;
+  underglow.position.y = 0.34;
   car.add(underglow);
 
   return car;
@@ -450,7 +462,7 @@ export function GlobalRollercoasterBackground({
 
       const smoothedProgress = cruiseOffset;
 
-      const carSpacing = 0.0145;
+      const carSpacing = 0.0092;
       let leadFrame = sampleFrame(smoothedProgress);
 
       for (let i = 0; i < carCount; i++) {
@@ -459,7 +471,7 @@ export function GlobalRollercoasterBackground({
         if (i === 0) leadFrame = f;
 
         carMatrix.makeBasis(f.right, f.up, f.tan);
-        cars[i].position.copy(f.pos).addScaledVector(f.up, 0.1);
+        cars[i].position.copy(f.pos).addScaledVector(f.up, 0.18);
         cars[i].quaternion.setFromRotationMatrix(carMatrix);
       }
 

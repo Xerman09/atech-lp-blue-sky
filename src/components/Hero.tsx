@@ -12,18 +12,18 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
   const seasonConfig = SEASONS[season];
   const isChristmas = season === 'christmas';
   return (
-    <section className="relative min-h-[94vh] bg-[#031124]/50 text-light-on-primary overflow-hidden flex flex-col justify-between pt-28 pb-12">
-      {/* Subtle Ferris Wheel Backdrop Blended Over Live 3D Scene */}
+    <section className="relative min-h-[94vh] bg-gradient-to-b from-[#031124]/65 via-[#031124]/30 to-transparent text-light-on-primary overflow-hidden flex flex-col justify-between pt-28 pb-12">
+      {/* Subtle Ferris Wheel Backdrop Feathered Seamlessly Over Live 3D Scene */}
       <img
         src={HERO_IMAGE}
         alt="Blue Sky Theme Park 50-meter Ferris wheel illuminated at twilight"
-        className="animate-ken-burns absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-lighten"
+        className="animate-ken-burns absolute inset-0 w-full h-full object-cover opacity-25 mix-blend-lighten [mask-image:linear-gradient(to_bottom,black_45%,transparent_100%)]"
       />
 
       {/* Layered Twilight Atmosphere Gradients */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-b from-[#031124]/75 via-[#00274A]/35 to-transparent"
+        className="absolute inset-0 bg-gradient-to-b from-[#031124]/70 via-[#00274A]/25 to-transparent"
       />
       <div
         aria-hidden="true"
