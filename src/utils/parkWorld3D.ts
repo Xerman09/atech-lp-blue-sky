@@ -371,33 +371,122 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     group.add(stall);
   }
 
-  // 7. Distant Horizon Landmark: St. Vincent Ferrer Bamboo Statue (Bayambang's 50.23m World-Record Monument)
+  // 7. Authentic St. Vincent Ferrer Bamboo Statue & Prayer Park (to the EAST, matching real Bayambang map)
   const monument = new THREE.Group();
-  const bambooMat = new THREE.MeshStandardMaterial({
-    color: 0xc99a5b,
-    emissive: 0x5c3a14,
-    emissiveIntensity: 0.55,
-    roughness: 0.6,
+  const bambooDarkMat = new THREE.MeshStandardMaterial({
+    color: 0x5c3e2b,
+    emissive: 0x26150a,
+    emissiveIntensity: 0.45,
+    roughness: 0.68,
+    metalness: 0.12,
   });
-  const pedestal = new THREE.Mesh(
-    new THREE.BoxGeometry(10, 7, 10),
-    new THREE.MeshStandardMaterial({ color: 0x2a3342, roughness: 0.8 })
+  const stoneBaseMat = new THREE.MeshStandardMaterial({
+    color: 0x4b4640,
+    roughness: 0.85,
+  });
+  const lawnMoundMat = new THREE.MeshStandardMaterial({
+    color: 0x1a4a33,
+    roughness: 0.9,
+  });
+
+  // Landscaped grassy hill & circular stepped dome pedestal
+  const mound = new THREE.Mesh(new THREE.CylinderGeometry(14, 21, 4.5, 24), lawnMoundMat);
+  mound.position.y = 2.25;
+  const baseLower = new THREE.Mesh(new THREE.CylinderGeometry(9.5, 12.2, 4.2, 20), stoneBaseMat);
+  baseLower.position.y = 6.2;
+  const baseDome = new THREE.Mesh(
+    new THREE.SphereGeometry(9.5, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.42),
+    bambooDarkMat
   );
-  pedestal.position.y = 3.5;
-  const robe = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 4.2, 28, 12), bambooMat);
-  robe.position.y = 21;
-  const head = new THREE.Mesh(new THREE.SphereGeometry(2.3, 12, 12), bambooMat);
-  head.position.y = 37;
-  const halo = new THREE.Mesh(
-    new THREE.TorusGeometry(3.6, 0.25, 8, 24),
-    new THREE.MeshBasicMaterial({ color: 0xffe099 })
+  baseDome.position.y = 7.4;
+
+  // Sculpted Dominican robe & torso
+  const robeLower = new THREE.Mesh(new THREE.CylinderGeometry(3.2, 5.2, 20, 14), bambooDarkMat);
+  robeLower.position.y = 20.5;
+  const torso = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 3.2, 10.5, 14), bambooDarkMat);
+  torso.position.y = 35.0;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(2.35, 14, 14), bambooDarkMat);
+  head.position.set(0, 42.6, 0.3);
+
+  // Iconic raised right arm pointing heavenward
+  const rightUpperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.25, 8.2, 10), bambooDarkMat);
+  rightUpperArm.position.set(-4.1, 41.2, 0.5);
+  rightUpperArm.rotation.z = 0.42;
+  const rightForearm = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.92, 7.6, 10), bambooDarkMat);
+  rightForearm.position.set(-5.7, 48.0, 0.7);
+  rightForearm.rotation.z = 0.12;
+
+  // Left arm holding open scripture at chest
+  const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.9, 1.15, 7.5, 10), bambooDarkMat);
+  leftArm.position.set(3.6, 35.2, 1.2);
+  leftArm.rotation.z = -0.35;
+  leftArm.rotation.x = 0.35;
+
+  // Iconic sweeping twin angel wings behind shoulders
+  const wingShape = new THREE.Shape();
+  wingShape.moveTo(0, 0);
+  wingShape.bezierCurveTo(6.5, 6.5, 13.5, 5.0, 15.0, -3.5);
+  wingShape.bezierCurveTo(13.5, -13.0, 7.5, -18.5, 1.5, -19.5);
+  wingShape.bezierCurveTo(3.5, -11.5, 2.5, -5.5, 0, 0);
+  const wingGeo = new THREE.ExtrudeGeometry(wingShape, {
+    depth: 1.1,
+    bevelEnabled: true,
+    bevelThickness: 0.3,
+    bevelSize: 0.25,
+    bevelSegments: 2,
+  });
+
+  const rightWing = new THREE.Mesh(wingGeo, bambooDarkMat);
+  rightWing.position.set(-1.2, 37.5, -2.6);
+  rightWing.rotation.y = Math.PI + 0.32;
+  const leftWing = new THREE.Mesh(wingGeo, bambooDarkMat);
+  leftWing.position.set(1.2, 37.5, -2.6);
+  leftWing.rotation.y = -0.32;
+
+  // Curved Prayer Park Pavilion beside the statue base
+  const prayerPavilion = new THREE.Mesh(
+    new THREE.CylinderGeometry(16, 16, 5.2, 20, 1, true, -0.55, 1.1),
+    new THREE.MeshStandardMaterial({
+      color: 0xd9c7ad,
+      emissive: 0x4a3418,
+      emissiveIntensity: 0.35,
+      side: THREE.DoubleSide,
+      roughness: 0.7,
+    })
   );
-  halo.position.set(0, 38.2, -0.8);
-  const monGlow = new THREE.PointLight(0xf3a257, 45, 70, 1.5);
-  monGlow.position.set(0, 26, 8);
-  monument.add(pedestal, robe, head, halo, monGlow);
-  monument.position.set(55, groundY, -125);
-  monument.rotation.y = -0.35;
+  prayerPavilion.position.set(-18, 2.8, 12);
+
+  // Warm architectural monument uplights (highlighting the 50.23m Guinness World Record sculpture)
+  const monGlow = new THREE.PointLight(0xffcf87, 75, 95, 1.35);
+  monGlow.position.set(-12, 28, 14);
+  const monSignTex = createMarqueeTexture('ST. VINCENT FERRER', '#F3A257', '#2b1b12');
+  textures.push(monSignTex);
+  const monSign = new THREE.Mesh(
+    new THREE.PlaneGeometry(14, 2.6),
+    new THREE.MeshBasicMaterial({ map: monSignTex, side: THREE.DoubleSide })
+  );
+  monSign.position.set(-8, 6.2, 13.5);
+  monSign.rotation.y = -0.4;
+
+  monument.add(
+    mound,
+    baseLower,
+    baseDome,
+    robeLower,
+    torso,
+    head,
+    rightUpperArm,
+    rightForearm,
+    leftArm,
+    rightWing,
+    leftWing,
+    prayerPavilion,
+    monGlow,
+    monSign
+  );
+  // Positioned cleanly to the EAST of Blue Sky Theme Park with open green space
+  monument.position.set(126, groundY, -14);
+  monument.rotation.y = -Math.PI / 2 + 0.15;
   group.add(monument);
 
   // 8. Seasonal 3D Giant Christmas Tree in Central Plaza
@@ -443,12 +532,12 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   christmasTree.visible = season === 'christmas';
   group.add(christmasTree);
 
-  // 9. Inner Plaza Lamp Posts (r=34m, inside coaster corridor) & Outer Tropical Palms (r=82m+, outside coaster corridor)
+  // 9. Clean, uncluttered Plaza Lamp Posts (r=34m) & Sparse Tropical Palms (r=92m+)
   const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x142c47, metalness: 0.7 });
   const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xffd599 });
 
-  for (let i = 0; i < 20; i++) {
-    const a = (i / 20) * Math.PI * 2;
+  for (let i = 0; i < 12; i++) {
+    const a = (i / 12) * Math.PI * 2;
     const lampR = 34;
     const lx = Math.cos(a) * lampR;
     const lz = Math.sin(a) * lampR;
@@ -460,8 +549,8 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
 
     if (i % 2 === 0) {
       const palm = buildTropicalPalm();
-      const palmR = 82 + (i % 3) * 14;
-      palm.position.set(Math.cos(a + 0.15) * palmR, groundY, Math.sin(a + 0.15) * palmR);
+      const palmR = 92 + (i % 3) * 14;
+      palm.position.set(Math.cos(a + 0.2) * palmR, groundY, Math.sin(a + 0.2) * palmR);
       group.add(palm);
     }
   }

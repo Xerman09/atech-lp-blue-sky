@@ -41,6 +41,20 @@ export function LocationFaqSection() {
                 Dedicated township parking and BYB Metro food stalls &amp; restaurants on site.
               </p>
             </div>
+            <div className="sm:col-span-2 p-5 rounded-xl bg-white/95 backdrop-blur-xl border border-accent-gold/40 shadow-xl flex items-start gap-3.5">
+              <span className="material-symbols-outlined text-accent-gold text-headline-md shrink-0 mt-0.5" aria-hidden="true">
+                account_balance
+              </span>
+              <div>
+                <p className="font-title text-title-md text-light-primary">
+                  Adjacent Landmark: St. Vincent Ferrer Prayer Park
+                </p>
+                <p className="text-body-sm text-light-on-surface-variant">
+                  Right beside BYB Metro along Bani Brgy. Road—home to the 50.23-meter Guinness
+                  World Record tallest bamboo statue in Bayambang, Pangasinan.
+                </p>
+              </div>
+            </div>
           </div>
 
           {/* Real Interactive Google Map of Blue Sky Theme Park, BYB Metro, Bayambang */}
