@@ -900,12 +900,11 @@ export function RideExperienceModal({
         }
       };
     } else if (rideId === 'drop-tower') {
-      // Engineered 23-meter steel lattice Drop Tower in the open central plaza
-      const towerOrigin = new THREE.Vector3(0, 0, -2.5);
+      // Full-visibility 23-meter illuminated Drop Tower + 12-seat circular gondola ring
       const towerMat = new THREE.MeshStandardMaterial({
         color: 0x163963,
         metalness: 0.85,
-        roughness: 0.25,
+        roughness: 0.22,
       });
       const crimsonMat = new THREE.MeshStandardMaterial({
         color: 0xb6240e,
@@ -913,6 +912,7 @@ export function RideExperienceModal({
         roughness: 0.25,
       });
       const goldMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
+      const skyLedMat = new THREE.MeshBasicMaterial({ color: 0x81a9dd });
       const chromeMat = new THREE.MeshStandardMaterial({
         color: 0xdce7f5,
         metalness: 0.9,
@@ -920,70 +920,96 @@ export function RideExperienceModal({
       });
 
       const towerGroup = new THREE.Group();
-      towerGroup.position.copy(towerOrigin);
+      towerGroup.position.set(0, 0, 0);
       scene.add(towerGroup);
 
-      // 4-column steel lattice mast + horizontal braces + glowing height rings
-      const mastHeight = 30;
-      const colGeo = new THREE.CylinderGeometry(0.18, 0.22, mastHeight, 8);
+      // Illuminated circular boarding & magnetic-brake landing pad
+      const padBase = new THREE.Mesh(
+        new THREE.CylinderGeometry(6.8, 7.6, 0.7, 28),
+        new THREE.MeshStandardMaterial({ color: 0x1e2c3d, roughness: 0.7 })
+      );
+      padBase.position.y = 0.35;
+      const padRing = new THREE.Mesh(new THREE.TorusGeometry(6.6, 0.14, 8, 36), goldMat);
+      padRing.rotation.x = Math.PI / 2;
+      padRing.position.y = 0.75;
+      towerGroup.add(padBase, padRing);
+
+      // 4-column steel lattice mast + vertical LED chase strips + horizontal rings
+      const mastHeight = 29;
+      const colGeo = new THREE.CylinderGeometry(0.24, 0.3, mastHeight, 8);
+      const ledStripGeo = new THREE.BoxGeometry(0.09, mastHeight - 2, 0.09);
       for (const [cx, cz] of [
-        [-1.1, -1.1],
-        [1.1, -1.1],
-        [-1.1, 1.1],
-        [1.1, 1.1],
+        [-1.35, -1.35],
+        [1.35, -1.35],
+        [-1.35, 1.35],
+        [1.35, 1.35],
       ]) {
         const col = new THREE.Mesh(colGeo, towerMat);
-        col.position.set(cx, mastHeight / 2, cz);
+        col.position.set(cx, mastHeight / 2 + 0.5, cz);
         towerGroup.add(col);
+
+        const strip = new THREE.Mesh(ledStripGeo, skyLedMat);
+        strip.position.set(cx * 1.15, mastHeight / 2 + 0.5, cz * 1.15);
+        towerGroup.add(strip);
       }
 
-      // Central hydraulic core & crimson crown topper
-      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.7, mastHeight, 12), towerMat);
-      core.position.y = mastHeight / 2;
-      const crown = new THREE.Mesh(new THREE.ConeGeometry(2.0, 3.2, 8), crimsonMat);
-      crown.position.y = mastHeight + 1.6;
-      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.42, 10, 10), goldMat);
-      beacon.position.y = mastHeight + 3.4;
-      towerGroup.add(core, crown, beacon);
+      // Central steel core + crimson & gold spire crown topper
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.95, mastHeight, 14), towerMat);
+      core.position.y = mastHeight / 2 + 0.5;
+      const crownBase = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.2, 1.4, 16), crimsonMat);
+      crownBase.position.y = mastHeight + 1.0;
+      const crownSpire = new THREE.Mesh(new THREE.ConeGeometry(2.4, 4.2, 12), crimsonMat);
+      crownSpire.position.y = mastHeight + 3.8;
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.55, 12, 12), goldMat);
+      beacon.position.y = mastHeight + 6.2;
+      towerGroup.add(core, crownBase, crownSpire, beacon);
 
+      // Glowing golden height-marker rings every 4m up the tower
       for (let y = 4; y <= 28; y += 4) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.08, 8, 24), goldMat);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.05, 0.09, 8, 28), goldMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.y = y;
         towerGroup.add(ring);
       }
 
-      // Sleek low-profile drop seat lap bar & footrest cleanly below eye level (zero vertical bars blocking the view!)
-      const carriage = new THREE.Group();
-      const seatDeck = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 1.1), crimsonMat);
-      seatDeck.position.set(0, -1.05, 0.55);
-      const lapCross = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.042, 0.042, 1.85, 10),
-        chromeMat
+      // Circular 12-Seat Drop Gondola Carriage wrapping cleanly around the steel mast
+      const gondola = new THREE.Group();
+      const gondolaRing = new THREE.Mesh(new THREE.TorusGeometry(3.2, 0.42, 12, 32), crimsonMat);
+      gondolaRing.rotation.x = Math.PI / 2;
+      const gondolaGlowMat = new THREE.MeshBasicMaterial({ color: 0xf3a257 });
+      const gondolaLedRing = new THREE.Mesh(
+        new THREE.TorusGeometry(3.65, 0.1, 8, 32),
+        gondolaGlowMat
       );
-      lapCross.rotation.z = Math.PI / 2;
-      lapCross.position.set(0, -0.76, 1.05);
-      const leftArmrest = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.9), crimsonMat);
-      leftArmrest.position.set(-0.92, -0.76, 0.68);
-      const rightArmrest = leftArmrest.clone();
-      rightArmrest.position.x = 0.92;
-      const footrest = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.035, 0.035, 1.6, 8),
-        chromeMat
-      );
-      footrest.rotation.z = Math.PI / 2;
-      footrest.position.set(0, -1.25, 1.25);
-      carriage.add(seatDeck, lapCross, leftArmrest, rightArmrest, footrest);
-      scene.add(carriage);
+      gondolaLedRing.rotation.x = Math.PI / 2;
+      gondolaLedRing.position.y = -0.3;
+      gondola.add(gondolaRing, gondolaLedRing);
+
+      // 12 outward-facing drop seats + chrome harnesses around the gondola ring
+      const seatGeo = new THREE.BoxGeometry(0.78, 1.15, 0.55);
+      const harnessGeo = new THREE.TorusGeometry(0.32, 0.05, 8, 14, Math.PI);
+      for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        const seatGroup = new THREE.Group();
+        const seat = new THREE.Mesh(seatGeo, towerMat);
+        const harness = new THREE.Mesh(harnessGeo, chromeMat);
+        harness.position.set(0, 0.15, 0.32);
+        seatGroup.add(seat, harness);
+        seatGroup.position.set(Math.cos(a) * 3.55, -0.1, Math.sin(a) * 3.55);
+        seatGroup.lookAt(Math.cos(a) * 10, -0.1, Math.sin(a) * 10);
+        gondola.add(seatGroup);
+      }
+      towerGroup.add(gondola);
 
       let phase: 'climb' | 'hold' | 'drop' | 'bounce' = 'climb';
       let height = 3.0;
       let velocity = 0;
       let holdTimer = 0;
+      let smoothCamY = 8.0;
 
       updateRide = (dt, elapsed) => {
         if (actionActiveRef.current && phase !== 'drop') {
-          height = 23;
+          height = 24;
           phase = 'drop';
           velocity = 0;
           setActionActive(false);
@@ -991,9 +1017,9 @@ export function RideExperienceModal({
 
         if (!pausedRef.current) {
           if (phase === 'climb') {
-            height += dt * 4.4;
-            if (height >= 23) {
-              height = 23;
+            height += dt * 4.6;
+            if (height >= 24) {
+              height = 24;
               phase = 'hold';
               holdTimer = 2.0;
             }
@@ -1004,10 +1030,10 @@ export function RideExperienceModal({
               velocity = 0;
             }
           } else if (phase === 'drop') {
-            velocity += dt * 36;
+            velocity += dt * 40;
             height -= velocity * dt;
-            if (height <= 2.5) {
-              height = 2.5;
+            if (height <= 2.4) {
+              height = 2.4;
               phase = 'bounce';
               holdTimer = 1.5;
               velocity = 0;
@@ -1018,24 +1044,45 @@ export function RideExperienceModal({
           }
         }
 
-        // Dynamic FOV rush & subtle wind shake during free-fall plunge
-        const targetFov = phase === 'drop' ? 78 : phase === 'hold' ? 62 : 65;
+        gondola.position.y = height;
+        // Slow scenic rotation while climbing, lock during drop!
+        if (phase === 'climb') {
+          gondola.rotation.y += dt * 0.35;
+        }
+
+        // Dynamic gondola LED status color (gold climbing, flashing red countdown, sky-blue free-fall)
+        if (phase === 'hold') {
+          gondolaGlowMat.color.setHex(Math.floor(elapsed * 8) % 2 === 0 ? 0xff3b30 : 0xf3a257);
+        } else if (phase === 'drop') {
+          gondolaGlowMat.color.setHex(0x81a9dd);
+        } else {
+          gondolaGlowMat.color.setHex(0xf3a257);
+        }
+
+        // Dynamic FOV rush & subtle shake during free-fall
+        const targetFov = phase === 'drop' ? 74 : phase === 'hold' ? 58 : 62;
         if (Math.abs(camera.fov - targetFov) > 0.1) {
           camera.fov = THREE.MathUtils.lerp(camera.fov, targetFov, dt * 6);
           camera.updateProjectionMatrix();
         }
-        const shakeX = phase === 'drop' ? Math.sin(elapsed * 48) * 0.06 : 0;
+        const shake = phase === 'drop' ? Math.sin(elapsed * 45) * 0.12 : 0;
 
-        // Rider faces south-east over the Blue Sky plaza, entrance arch & St. Vincent Ferrer horizon
-        carriage.position.set(0, height, 0.4);
-        camera.position.set(shakeX, height + 0.12, 0.4);
-        camera.up.set(0, 1, 0);
-        const pitchDown = phase === 'drop' ? -10 : -4;
-        camera.lookAt(
-          10 + lookOffsetRef.current.x * 16,
-          Math.max(1.0, height + pitchDown + lookOffsetRef.current.y * 7),
-          28
+        // Cinematic tracking camera showing the ENTIRE 23m Drop Tower, 12-seat gondola, & park skyline
+        const orbitAngle = -0.55 + lookOffsetRef.current.x * 1.8 + Math.sin(elapsed * 0.18) * 0.22;
+        const camDist = 20.5;
+        smoothCamY = THREE.MathUtils.lerp(
+          smoothCamY,
+          Math.max(5.5, height + 2.5 + lookOffsetRef.current.y * 8),
+          Math.min(1, dt * (phase === 'drop' ? 12 : 4))
         );
+
+        camera.position.set(
+          Math.sin(orbitAngle) * camDist + shake,
+          smoothCamY,
+          Math.cos(orbitAngle) * camDist
+        );
+        camera.up.set(0, 1, 0);
+        camera.lookAt(0, Math.max(4, height * 0.92), 0);
 
         if (parkWorld) {
           parkWorld.ferrisWheel.rotation.z = elapsed * 0.16;
