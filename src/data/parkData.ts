@@ -1,0 +1,144 @@
+export type RideCategory = 'all' | 'thrill' | 'family';
+export type BookingTab = 'park' | 'events';
+export type PassId = 'adult' | 'kid' | 'snow';
+
+export interface RideItem {
+  id: string;
+  name: string;
+  category: Exclude<RideCategory, 'all'>;
+  badge: string;
+  badgeStyle: 'secondary' | 'tertiary';
+  description: string;
+  image: string;
+  alt: string;
+  specs: {
+    intensity: string;
+    highlight: string;
+  };
+}
+
+export interface PassOption {
+  id: PassId;
+  name: string;
+  price: number;
+  description: string;
+  perks: string[];
+  defaultQty: number;
+  featured?: boolean;
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export const HERO_IMAGE = '/images/hero-ferris.jpg';
+
+export const EVENTS_IMAGE = '/images/events-pavilion.jpg';
+
+export const RIDES: RideItem[] = [
+  {
+    id: 'skyline-coaster',
+    name: 'Skyline Coaster',
+    category: 'thrill',
+    badge: 'Thrill',
+    badgeStyle: 'secondary',
+    description:
+      "Crisp banked turns and breezy drops over the BYB Metro skyline—Bayambang's signature family coaster.",
+    image: '/images/ride-coaster.jpg',
+    alt: 'Skyline Roller Coaster curving against blue sky',
+    specs: {
+      intensity: 'High Thrill · 72 km/h',
+      highlight: 'Banked Twilight Loop',
+    },
+  },
+  {
+    id: 'snow-world',
+    name: 'Snow World',
+    category: 'family',
+    badge: 'All Ages',
+    badgeStyle: 'tertiary',
+    description:
+      'Step out of the Pangasinan heat into real frosted pines, glowing ice arches, and indoor snow play.',
+    image: '/images/ride-snow.jpg',
+    alt: 'Indoor Snow World with snow-dusted pines and ice arch',
+    specs: {
+      intensity: 'Family · -5°C Indoor',
+      highlight: 'Thermal Jackets Included',
+    },
+  },
+  {
+    id: 'pirate-ship',
+    name: 'Pirate Ship & Drop Tower',
+    category: 'thrill',
+    badge: 'High Thrill',
+    badgeStyle: 'secondary',
+    description:
+      'Brave the 40-seat swinging galleon and our 23-meter free-fall drop tower lit up after sunset.',
+    image: '/images/ride-pirate.jpg',
+    alt: '40-seat Pirate Ship swing ride at golden hour',
+    specs: {
+      intensity: 'Extreme · 23m Drop',
+      highlight: '40-Seat Galleon Swing',
+    },
+  },
+];
+
+export const PASS_OPTIONS: PassOption[] = [
+  {
+    id: 'adult',
+    name: 'Ride-All-You-Can',
+    price: 499,
+    description: 'Unlimited outdoor rides & 50m Ferris Wheel',
+    perks: ['All thrill & family rides', '50m Giant Ferris Wheel', 'Priority gate wristband'],
+    defaultQty: 2,
+    featured: true,
+  },
+  {
+    id: 'kid',
+    name: 'Kids / Senior Pass',
+    price: 349,
+    description: 'Park entry & all family attractions',
+    perks: ['Full park promenade access', 'Family rides & carousel', 'Senior / PWD friendly'],
+    defaultQty: 1,
+  },
+  {
+    id: 'snow',
+    name: 'Snow World Entry',
+    price: 199,
+    description: '45-minute indoor winter experience',
+    perks: ['Real indoor snowfall', 'Complimentary thermal jacket', 'Ice arch photo zones'],
+    defaultQty: 3,
+  },
+];
+
+export const EVENT_TYPES = [
+  'Wedding Reception / Debut',
+  'School Graduation / Sports Night',
+  'Corporate Summit / Team Building',
+  'Concert / Community Festival',
+];
+
+export const EVENT_GUEST_RANGES = [
+  '100 – 250 guests',
+  '250 – 500 guests',
+  '500 – 800+ guests (Full Pavilion)',
+];
+
+export const FAQS: FaqItem[] = [
+  {
+    question: 'Can we book the Events Center on weekdays?',
+    answer:
+      'Yes. While public theme park rides operate Friday through Sunday evenings, the Events Center is available Monday through Sunday for private bookings.',
+  },
+  {
+    question: 'Are winter jackets provided for Snow World?',
+    answer:
+      'Yes, complimentary thermal jackets are included with your Snow World entry pass. Closed-toe shoes and socks are recommended.',
+  },
+  {
+    question: 'Do you offer group or school field-trip rates?',
+    answer:
+      'Groups of 25 or more qualify for discounted Ride-All-You-Can bundles and reserved Events Center meal areas.',
+  },
+];
