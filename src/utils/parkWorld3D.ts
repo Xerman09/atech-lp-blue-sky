@@ -209,8 +209,9 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   signPlane.position.set(0, 10.6, 0.96);
   const signBack = signPlane.clone();
   signBack.position.z = -0.96;
+  signBack.rotation.y = Math.PI;
   archGroup.add(leftCol, rightCol, headerBeam, archTrim, signPlane, signBack);
-  archGroup.position.set(0, groundY, 68);
+  archGroup.position.set(0, groundY, 92);
   group.add(archGroup);
 
   // 3. 50m Giant Ferris Wheel (Iconic Centerpiece)
@@ -277,7 +278,7 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     leg.rotation.z = rotZ;
     ferrisGroup.add(leg);
   }
-  ferrisGroup.position.set(-46, groundY, -56);
+  ferrisGroup.position.set(-62, groundY, -72);
   ferrisGroup.rotation.y = 0.55;
   group.add(ferrisGroup);
 
@@ -313,8 +314,8 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   );
   eventsSign.position.set(0, 7.2, 7.2);
   pavilion.add(pavBody, pavRoof, pavWindows, eventsSign);
-  pavilion.position.set(54, groundY, 26);
-  pavilion.rotation.y = -0.45;
+  pavilion.position.set(84, groundY, 32);
+  pavilion.rotation.y = -0.5;
   group.add(pavilion);
 
   // 5. Snow World Frosted Pavilion
@@ -344,8 +345,8 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   );
   snowSign.position.set(0, 4.5, 8.1);
   snowHall.add(snowDome, snowRing, snowSign);
-  snowHall.position.set(-54, groundY, 24);
-  snowHall.rotation.y = 0.45;
+  snowHall.position.set(-82, groundY, 30);
+  snowHall.rotation.y = 0.5;
   group.add(snowHall);
 
   // 6. BYB Metro SME Dining & Food Stall Row
@@ -366,7 +367,7 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     const windowGlow = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 3.3), warmCounterMat);
     windowGlow.position.y = 1.65;
     stall.add(base, awning, windowGlow);
-    stall.position.set(-20 + i * 10, groundY, 56);
+    stall.position.set(-22 + i * 11, groundY, 78);
     group.add(stall);
   }
 
@@ -438,17 +439,17 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   );
   star.position.y = 20.6;
   christmasTree.add(star);
-  christmasTree.position.set(32, groundY, -44);
+  christmasTree.position.set(48, groundY, -68);
   christmasTree.visible = season === 'christmas';
   group.add(christmasTree);
 
-  // 9. Tropical Palm Trees & Warm Plaza Promenade Lamp Posts (spacious outer ring)
+  // 9. Inner Plaza Lamp Posts (r=34m, inside coaster corridor) & Outer Tropical Palms (r=82m+, outside coaster corridor)
   const lampPostMat = new THREE.MeshStandardMaterial({ color: 0x142c47, metalness: 0.7 });
   const lampBulbMat = new THREE.MeshBasicMaterial({ color: 0xffd599 });
 
   for (let i = 0; i < 20; i++) {
     const a = (i / 20) * Math.PI * 2;
-    const lampR = 46;
+    const lampR = 34;
     const lx = Math.cos(a) * lampR;
     const lz = Math.sin(a) * lampR;
     const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 4.2, 6), lampPostMat);
@@ -459,7 +460,7 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
 
     if (i % 2 === 0) {
       const palm = buildTropicalPalm();
-      const palmR = 64 + (i % 3) * 14;
+      const palmR = 82 + (i % 3) * 14;
       palm.position.set(Math.cos(a + 0.15) * palmR, groundY, Math.sin(a + 0.15) * palmR);
       group.add(palm);
     }
