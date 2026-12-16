@@ -33,12 +33,12 @@ function createParkGroundTexture(): THREE.CanvasTexture {
   canvas.height = size;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    // Rich Pangasinan twilight emerald grass base
-    ctx.fillStyle = '#0d261d';
+    // Warm tropical Pangasinan twilight emerald grass base
+    ctx.fillStyle = '#194531';
     ctx.fillRect(0, 0, size, size);
 
     // Subtle landscaped lawn patches
-    ctx.fillStyle = '#123326';
+    ctx.fillStyle = '#20563c';
     for (let i = 0; i < 40; i++) {
       const x = (i * 173) % size;
       const y = (i * 251) % size;
@@ -48,7 +48,7 @@ function createParkGroundTexture(): THREE.CanvasTexture {
     }
 
     // BYB Metro Bani Barangay Road outer boulevard
-    ctx.strokeStyle = '#1b2636';
+    ctx.strokeStyle = '#2c3849';
     ctx.lineWidth = 42;
     ctx.beginPath();
     ctx.moveTo(0, size * 0.86);
@@ -56,7 +56,7 @@ function createParkGroundTexture(): THREE.CanvasTexture {
     ctx.stroke();
 
     // Dashed road center line
-    ctx.strokeStyle = '#d99b4e';
+    ctx.strokeStyle = '#f3b35c';
     ctx.lineWidth = 3;
     ctx.setLineDash([18, 18]);
     ctx.beginPath();
@@ -66,20 +66,20 @@ function createParkGroundTexture(): THREE.CanvasTexture {
     ctx.setLineDash([]);
 
     // Central paved Blue Sky Theme Park circular plaza
-    ctx.fillStyle = '#253142';
+    ctx.fillStyle = '#3a495e';
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, 165, 0, Math.PI * 2);
     ctx.fill();
 
     // Inner warm stone medallion
-    ctx.strokeStyle = '#5e738c';
+    ctx.strokeStyle = '#9db3cc';
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.arc(size / 2, size / 2, 140, 0, Math.PI * 2);
     ctx.stroke();
 
     // Radiating promenade walkways connecting attractions
-    ctx.strokeStyle = '#2c3a4f';
+    ctx.strokeStyle = '#44556d';
     ctx.lineWidth = 28;
     const angles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, Math.PI / 4, (3 * Math.PI) / 4];
     for (const a of angles) {
@@ -139,20 +139,43 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   const group = new THREE.Group();
   const textures: THREE.Texture[] = [];
 
-  // 1. Landscaped Ground & Promenade
+  // 1. Landscaped Ground & Promenade + Distant Pangasinan Rolling Hills
   const groundTex = createParkGroundTexture();
   textures.push(groundTex);
   const ground = new THREE.Mesh(
-    new THREE.PlaneGeometry(340, 340),
+    new THREE.PlaneGeometry(380, 380),
     new THREE.MeshStandardMaterial({
       map: groundTex,
-      roughness: 0.88,
-      metalness: 0.08,
+      roughness: 0.85,
+      metalness: 0.05,
     })
   );
   ground.rotation.x = -Math.PI / 2;
   ground.position.y = groundY;
   group.add(ground);
+
+  const hillMat = new THREE.MeshStandardMaterial({
+    color: 0x102e24,
+    roughness: 0.95,
+    metalness: 0.0,
+  });
+  for (let i = 0; i < 16; i++) {
+    const a = (i / 16) * Math.PI * 2;
+    const dist = 145 + (i % 3) * 18;
+    const hillR = 28 + (i % 4) * 10;
+    const hillH = 12 + (i % 3) * 7;
+    const hill = new THREE.Mesh(
+      new THREE.ConeGeometry(hillR, hillH, 10),
+      hillMat
+    );
+    hill.position.set(Math.cos(a) * dist, groundY + hillH / 2 - 2, Math.sin(a) * dist);
+    group.add(hill);
+  }
+
+  // Warm ambient bounce light over the central plaza
+  const plazaGlow = new THREE.PointLight(0xffcf87, 38, 95, 1.3);
+  plazaGlow.position.set(0, groundY + 18, 12);
+  group.add(plazaGlow);
 
   // 2. Illuminated "BLUE SKY" Grand Entrance Archway (along promenade south side)
   const archGroup = new THREE.Group();
