@@ -947,31 +947,33 @@ export function RideExperienceModal({
       towerGroup.add(core, crown, beacon);
 
       for (let y = 4; y <= 28; y += 4) {
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(1.65, 0.08, 8, 24), goldMat);
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(2.3, 0.08, 8, 24), goldMat);
         ring.rotation.x = Math.PI / 2;
         ring.position.y = y;
         towerGroup.add(ring);
       }
 
-      // First-person drop carriage (safety harness bars + footrest visible in lower periphery)
+      // Sleek low-profile drop seat lap bar & footrest cleanly below eye level (zero vertical bars blocking the view!)
       const carriage = new THREE.Group();
-      const seatFrame = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.22, 1.4), crimsonMat);
-      seatFrame.position.set(0, -0.95, 0.3);
-      const leftShoulderBar = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.05, 0.05, 1.1, 8),
-        chromeMat
-      );
-      leftShoulderBar.position.set(-0.62, -0.35, 0.65);
-      leftShoulderBar.rotation.x = 0.28;
-      const rightShoulderBar = leftShoulderBar.clone();
-      rightShoulderBar.position.x = 0.62;
+      const seatDeck = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.16, 1.1), crimsonMat);
+      seatDeck.position.set(0, -1.05, 0.55);
       const lapCross = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.045, 0.045, 1.32, 8),
+        new THREE.CylinderGeometry(0.042, 0.042, 1.85, 10),
         chromeMat
       );
       lapCross.rotation.z = Math.PI / 2;
-      lapCross.position.set(0, -0.68, 0.85);
-      carriage.add(seatFrame, leftShoulderBar, rightShoulderBar, lapCross);
+      lapCross.position.set(0, -0.76, 1.05);
+      const leftArmrest = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.9), crimsonMat);
+      leftArmrest.position.set(-0.92, -0.76, 0.68);
+      const rightArmrest = leftArmrest.clone();
+      rightArmrest.position.x = 0.92;
+      const footrest = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.035, 0.035, 1.6, 8),
+        chromeMat
+      );
+      footrest.rotation.z = Math.PI / 2;
+      footrest.position.set(0, -1.25, 1.25);
+      carriage.add(seatDeck, lapCross, leftArmrest, rightArmrest, footrest);
       scene.add(carriage);
 
       let phase: 'climb' | 'hold' | 'drop' | 'bounce' = 'climb';
