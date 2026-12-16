@@ -37,57 +37,69 @@ function createParkGroundTexture(): THREE.CanvasTexture {
     ctx.fillStyle = '#194531';
     ctx.fillRect(0, 0, size, size);
 
-    // Subtle landscaped lawn patches
+    // Subtle landscaped lawn patches & open meadow between BYB Metro and St. Vincent Ferrer
     ctx.fillStyle = '#20563c';
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 36; i++) {
       const x = (i * 173) % size;
       const y = (i * 251) % size;
       ctx.beginPath();
-      ctx.arc(x, y, 55 + (i % 4) * 20, 0, Math.PI * 2);
+      ctx.arc(x, y, 52 + (i % 4) * 20, 0, Math.PI * 2);
       ctx.fill();
     }
 
-    // BYB Metro Bani Barangay Road outer boulevard
-    ctx.strokeStyle = '#2c3849';
-    ctx.lineWidth = 42;
+    // Real Bani Brgy Rd curving along the West -> Southwest edge (matching satellite map)
+    ctx.strokeStyle = '#2a3545';
+    ctx.lineWidth = 36;
     ctx.beginPath();
-    ctx.moveTo(0, size * 0.86);
-    ctx.lineTo(size, size * 0.86);
+    ctx.moveTo(size * 0.24, 0);
+    ctx.quadraticCurveTo(size * 0.08, size * 0.36, size * 0.28, size * 0.72);
+    ctx.lineTo(size * 0.56, size);
     ctx.stroke();
 
-    // Dashed road center line
+    // Dashed centerline on Bani Brgy Rd
     ctx.strokeStyle = '#f3b35c';
     ctx.lineWidth = 3;
-    ctx.setLineDash([18, 18]);
+    ctx.setLineDash([16, 16]);
     ctx.beginPath();
-    ctx.moveTo(0, size * 0.86);
-    ctx.lineTo(size, size * 0.86);
+    ctx.moveTo(size * 0.24, 0);
+    ctx.quadraticCurveTo(size * 0.08, size * 0.36, size * 0.28, size * 0.72);
+    ctx.lineTo(size * 0.56, size);
     ctx.stroke();
     ctx.setLineDash([]);
 
-    // Central paved Blue Sky Theme Park circular plaza
+    // BYB Metro & Blue Sky Theme Park NW -> SE diagonal promenade spine
+    ctx.save();
+    ctx.translate(size * 0.48, size * 0.5);
+    ctx.rotate(-0.52);
+    ctx.fillStyle = '#334257';
+    ctx.fillRect(-58, -260, 116, 520);
+    ctx.restore();
+
+    // Central paved Blue Sky Theme Park circular ride plaza
     ctx.fillStyle = '#3a495e';
     ctx.beginPath();
-    ctx.arc(size / 2, size / 2, 165, 0, Math.PI * 2);
+    ctx.arc(size / 2, size / 2, 130, 0, Math.PI * 2);
     ctx.fill();
 
-    // Inner warm stone medallion
     ctx.strokeStyle = '#9db3cc';
-    ctx.lineWidth = 6;
+    ctx.lineWidth = 5;
     ctx.beginPath();
-    ctx.arc(size / 2, size / 2, 140, 0, Math.PI * 2);
+    ctx.arc(size / 2, size / 2, 112, 0, Math.PI * 2);
     ctx.stroke();
 
-    // Radiating promenade walkways connecting attractions
-    ctx.strokeStyle = '#44556d';
-    ctx.lineWidth = 28;
-    const angles = [0, Math.PI / 2, Math.PI, (3 * Math.PI) / 2, Math.PI / 4, (3 * Math.PI) / 4];
-    for (const a of angles) {
-      ctx.beginPath();
-      ctx.moveTo(size / 2, size / 2);
-      ctx.lineTo(size / 2 + Math.cos(a) * 340, size / 2 + Math.sin(a) * 340);
-      ctx.stroke();
-    }
+    // Connecting avenue east across the open meadow to St. Vincent Ferrer Prayer Park
+    ctx.strokeStyle = '#364559';
+    ctx.lineWidth = 22;
+    ctx.beginPath();
+    ctx.moveTo(size * 0.58, size * 0.52);
+    ctx.quadraticCurveTo(size * 0.74, size * 0.50, size * 0.86, size * 0.54);
+    ctx.stroke();
+
+    // St. Vincent Ferrer Prayer Park circular sanctuary plaza on the East side
+    ctx.fillStyle = '#474642';
+    ctx.beginPath();
+    ctx.arc(size * 0.85, size * 0.54, 62, 0, Math.PI * 2);
+    ctx.fill();
   }
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
@@ -211,7 +223,9 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   signBack.position.z = -0.96;
   signBack.rotation.y = Math.PI;
   archGroup.add(leftCol, rightCol, headerBeam, archTrim, signPlane, signBack);
-  archGroup.position.set(0, groundY, 92);
+  // Aligned at the South-West entrance off Bani Brgy Rd (outside coaster corridor)
+  archGroup.position.set(-22, groundY, 82);
+  archGroup.rotation.y = 0.52;
   group.add(archGroup);
 
   // 3. 50m Giant Ferris Wheel (Iconic Centerpiece)
@@ -278,8 +292,9 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     leg.rotation.z = rotZ;
     ferrisGroup.add(leg);
   }
-  ferrisGroup.position.set(-62, groundY, -72);
-  ferrisGroup.rotation.y = 0.55;
+  // Anchoring the West-Northwest skyline of Blue Sky Theme Park
+  ferrisGroup.position.set(-76, groundY, -26);
+  ferrisGroup.rotation.y = 0.52;
   group.add(ferrisGroup);
 
   // 4. 800-Seat Blue Sky Events Center Pavilion
@@ -314,8 +329,9 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   );
   eventsSign.position.set(0, 7.2, 7.2);
   pavilion.add(pavBody, pavRoof, pavWindows, eventsSign);
-  pavilion.position.set(84, groundY, 32);
-  pavilion.rotation.y = -0.5;
+  // Real blueprint position: large rectangular Events Center hall at the North-West pad
+  pavilion.position.set(-34, groundY, -82);
+  pavilion.rotation.y = 0.52;
   group.add(pavilion);
 
   // 5. Snow World Frosted Pavilion
@@ -345,8 +361,9 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   );
   snowSign.position.set(0, 4.5, 8.1);
   snowHall.add(snowDome, snowRing, snowSign);
-  snowHall.position.set(-82, groundY, 30);
-  snowHall.rotation.y = 0.5;
+  // South-West leisure pad along BYB Metro strip
+  snowHall.position.set(-74, groundY, 44);
+  snowHall.rotation.y = 0.52;
   group.add(snowHall);
 
   // 6. BYB Metro SME Dining & Food Stall Row
@@ -367,7 +384,10 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     const windowGlow = new THREE.Mesh(new THREE.BoxGeometry(3.2, 1.1, 3.3), warmCounterMat);
     windowGlow.position.y = 1.65;
     stall.add(base, awning, windowGlow);
-    stall.position.set(-22 + i * 11, groundY, 78);
+    // Lined along the South-East BYB Metro commercial dining strip (parallel to Bani Brgy Rd)
+    const offset = (i - 2) * 10;
+    stall.position.set(22 + offset * 0.85, groundY, 76 + offset * 0.52);
+    stall.rotation.y = 0.52;
     group.add(stall);
   }
 
@@ -484,9 +504,9 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
     monGlow,
     monSign
   );
-  // Positioned cleanly to the EAST of Blue Sky Theme Park with open green space
-  monument.position.set(126, groundY, -14);
-  monument.rotation.y = -Math.PI / 2 + 0.15;
+  // Positioned directly EAST-SOUTHEAST matching the real Google Maps "St. V..." location
+  monument.position.set(132, groundY, 14);
+  monument.rotation.y = -Math.PI / 2 - 0.1;
   group.add(monument);
 
   // 8. Seasonal 3D Giant Christmas Tree in Central Plaza
@@ -528,7 +548,8 @@ export function buildBlueSkyParkWorld(season: SeasonId, groundY = 0): ParkWorldH
   );
   star.position.y = 20.6;
   christmasTree.add(star);
-  christmasTree.position.set(48, groundY, -68);
+  // North-East festive lawn overlooking the park & Prayer Park meadow
+  christmasTree.position.set(52, groundY, -58);
   christmasTree.visible = season === 'christmas';
   group.add(christmasTree);
 
