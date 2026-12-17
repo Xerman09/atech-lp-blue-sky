@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { SEASON_ORDER, SEASONS, SeasonId } from '../utils/season';
+import { Icon } from './Icon';
 
 interface HeaderProps {
   season: SeasonId;
@@ -46,18 +47,18 @@ export function Header({
           : 'bg-gradient-to-b from-[#031124]/90 to-transparent border-b border-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between gap-6">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 sm:h-20 flex items-center justify-between gap-3 sm:gap-6">
         <a
           href="#top"
-          className="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold rounded-lg"
+          className="flex items-center gap-2.5 sm:gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold rounded-lg min-w-0"
         >
           <img
             src="/logo.png"
             alt="Blue Sky Theme Park and Events Center emblem"
-            className="w-11 h-11 rounded-full object-cover ring-2 ring-accent-gold/60 shrink-0 shadow-md"
+            className="w-9 h-9 sm:w-11 sm:h-11 rounded-full object-cover ring-2 ring-accent-gold/60 shrink-0 shadow-md"
           />
-          <div className="flex flex-col">
-            <span className="font-headline text-title-lg text-white leading-none tracking-wide">
+          <div className="flex flex-col min-w-0">
+            <span className="font-headline text-title-md sm:text-title-lg text-white leading-none tracking-wide truncate">
               Blue Sky
             </span>
             <span className="hidden sm:block font-label text-label-sm text-accent-sky">
@@ -78,7 +79,7 @@ export function Header({
           ))}
         </nav>
 
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-3 shrink-0">
           <button
             type="button"
             onClick={onToggleAnimations}
@@ -88,15 +89,13 @@ export function Header({
                 ? '3D & Animations ON — click to switch to Lite Mode for low-spec devices'
                 : 'Lite Mode active (3D & Animations OFF) — click to enable 3D effects'
             }
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change ${
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change ${
               animationsEnabled
                 ? 'bg-accent-sky/15 border-accent-sky/40 text-accent-sky hover:bg-accent-sky/25'
                 : 'bg-white/10 border-white/25 text-white/80 hover:text-white'
             }`}
           >
-            <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-              {animationsEnabled ? 'motion_photos_on' : 'motion_photos_off'}
-            </span>
+            <Icon name={animationsEnabled ? 'motion_photos_on' : 'motion_photos_off'} size={15} />
             <span className="hidden sm:inline">{animationsEnabled ? '3D On' : 'Lite'}</span>
           </button>
 
@@ -104,22 +103,19 @@ export function Header({
             type="button"
             onClick={cycleSeason}
             title={`Active season: ${seasonConfig.label} (click to switch season)`}
-            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change hover:brightness-110 ${seasonConfig.accentBadgeClass}`}
+            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change hover:brightness-110 ${seasonConfig.accentBadgeClass}`}
           >
-            <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-              {seasonConfig.icon}
-            </span>
+            <Icon name={seasonConfig.icon} size={15} />
             <span className="hidden sm:inline">{seasonConfig.shortLabel}</span>
           </button>
 
           <a
             href="#passes"
-            className="btn-sheen inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg shadow-lg shadow-light-secondary/30 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change shrink-0"
+            className="btn-sheen inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm sm:text-label-lg shadow-lg shadow-light-secondary/30 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change shrink-0"
           >
-            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-              confirmation_number
-            </span>
-            <span>Book Passes</span>
+            <Icon name="confirmation_number" size={16} />
+            <span>Book</span>
+            <span className="hidden sm:inline">Passes</span>
           </a>
 
           <button
@@ -127,11 +123,9 @@ export function Header({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden w-10 h-10 rounded-full bg-white/10 border border-white/15 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
+            className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 border border-white/15 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
           >
-            <span className="material-symbols-outlined" aria-hidden="true">
-              {mobileOpen ? 'close' : 'menu'}
-            </span>
+            <Icon name={mobileOpen ? 'close' : 'menu'} size={18} />
           </button>
         </div>
       </div>

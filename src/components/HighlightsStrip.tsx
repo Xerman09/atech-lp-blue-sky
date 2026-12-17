@@ -1,3 +1,4 @@
+import { Icon } from './Icon';
 import { ExperienceRideId } from './RideExperienceModal';
 
 interface HighlightsStripProps {
@@ -38,9 +39,7 @@ export function HighlightsStrip({ onTryRide }: HighlightsStripProps) {
               <div
                 className={`w-14 h-14 rounded-xl ${item.iconBg} flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform duration-surface-enter`}
               >
-                <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
-                  {item.icon}
-                </span>
+                <Icon name={item.icon} size={24} />
               </div>
               <div>
                 <h2 className="font-title text-title-md text-light-primary">{item.title}</h2>

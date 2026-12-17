@@ -1,5 +1,6 @@
 import { BookingTab, HERO_IMAGE } from '../data/parkData';
 import { SEASONS, SeasonId } from '../utils/season';
+import { Icon } from './Icon';
 import { ExperienceRideId } from './RideExperienceModal';
 
 interface HeroProps {
@@ -47,10 +48,8 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
         </span>
 
         {isChristmas && (
-          <div className="inline-flex items-center gap-2 px-4 py-1 rounded-full bg-light-secondary/20 border border-accent-gold/35 text-[#FFDCC1] font-label text-label-sm backdrop-blur-md">
-            <span className="material-symbols-outlined text-body-sm text-accent-gold" aria-hidden="true">
-              ac_unit
-            </span>
+          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-light-secondary/20 border border-accent-gold/35 text-[#FFDCC1] font-label text-label-sm">
+            <Icon name="ac_unit" size={14} className="text-accent-gold" />
             <span>{seasonConfig.heroSeasonalHint}</span>
           </div>
         )}
@@ -67,37 +66,31 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
           host unforgettable concerts and milestones at our 800-seat Events Center.
         </p>
 
-        <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => onTryRide('coaster')}
-            className="btn-sheen inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-accent-gold text-light-primary font-label text-label-lg shadow-xl shadow-accent-gold/30 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all duration-state-change"
+            className="btn-sheen inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-accent-gold text-light-primary font-label text-label-lg shadow-xl shadow-accent-gold/30 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all duration-state-change"
           >
-            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-              play_circle
-            </span>
+            <Icon name="play_circle" size={20} />
             <span>Try Rides in 3D</span>
           </button>
 
           <a
             href="#passes"
             onClick={() => onSelectBookingTab('park')}
-            className="btn-sheen inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg shadow-xl shadow-light-secondary/35 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change"
+            className="btn-sheen inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg shadow-xl shadow-light-secondary/35 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change"
           >
-            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-              confirmation_number
-            </span>
+            <Icon name="confirmation_number" size={20} />
             <span>Book Park Passes</span>
           </a>
 
           <a
             href="#passes"
             onClick={() => onSelectBookingTab('events')}
-            className="inline-flex items-center justify-center gap-2.5 px-7 py-4 rounded-full border border-white/25 bg-white/10 backdrop-blur-md text-white font-label text-label-lg hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change"
+            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:py-4 rounded-full border border-white/25 bg-white/10 text-white font-label text-label-lg hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change"
           >
-            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-              celebration
-            </span>
+            <Icon name="celebration" size={20} />
             <span>Inquire for Events</span>
           </a>
         </div>
@@ -132,9 +125,7 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
           <span className="font-mono text-label-sm tracking-widest uppercase">
             Explore Blue Sky Theme Park &amp; Rides
           </span>
-          <span className="material-symbols-outlined text-headline-md" aria-hidden="true">
-            keyboard_double_arrow_down
-          </span>
+          <Icon name="keyboard_double_arrow_down" size={24} />
         </a>
       </div>
     </section>

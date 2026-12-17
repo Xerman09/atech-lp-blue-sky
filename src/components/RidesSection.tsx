@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { RIDES, RideCategory } from '../data/parkData';
+import { Icon } from './Icon';
 import { ExperienceRideId } from './RideExperienceModal';
 
 interface RidesSectionProps {
@@ -118,9 +119,7 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
 
               <div className="pt-4 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-label-sm text-light-primary">
-                  <span className="material-symbols-outlined text-body-md text-accent-gold" aria-hidden="true">
-                    verified
-                  </span>
+                  <Icon name="verified" size={16} className="text-accent-gold" />
                   {ride.specs.highlight}
                 </span>
                 <button
@@ -128,9 +127,7 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
                   onClick={() => onTryRide(RIDE_TO_EXPERIENCE[ride.id] ?? 'coaster')}
                   className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm hover:bg-light-secondary transition-colors duration-state-change shadow-sm shrink-0"
                 >
-                  <span className="material-symbols-outlined text-body-sm" aria-hidden="true">
-                    play_circle
-                  </span>
+                  <Icon name="play_circle" size={15} />
                   <span>Try Ride in 3D</span>
                 </button>
               </div>

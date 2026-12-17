@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { buildBlueSkyParkWorld } from '../utils/parkWorld3D';
 import { SeasonId } from '../utils/season';
+import { Icon } from './Icon';
 
 type CameraMode = 'chase' | 'pov';
 
@@ -232,7 +233,10 @@ export function GlobalRollercoasterBackground({
 
   const [cameraMode, setCameraMode] = useState<CameraMode>('chase');
   const [autoCruise, setAutoCruise] = useState(true);
-  const [hudExpanded, setHudExpanded] = useState(true);
+  // Start compact/minimized on mobile phones so the floating HUD never crowds small screens
+  const [hudExpanded, setHudExpanded] = useState(() =>
+    typeof window !== 'undefined' ? window.innerWidth >= 640 : true
+  );
   const [scrollProgress, setScrollProgress] = useState(0);
   const [telemetry, setTelemetry] = useState({ altitude: 8, speed: 34, gForce: 1.0 });
 
@@ -638,9 +642,7 @@ export function GlobalRollercoasterBackground({
                 aria-label="Minimize 3D coaster HUD"
                 className="w-6 h-6 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-white/75 hover:text-white transition-colors"
               >
-                <span className="material-symbols-outlined text-body-sm" aria-hidden="true">
-                  close_fullscreen
-                </span>
+                <Icon name="close_fullscreen" size={14} />
               </button>
             </div>
 
@@ -690,9 +692,7 @@ export function GlobalRollercoasterBackground({
                     : 'bg-white/10 text-white/80 hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-body-sm" aria-hidden="true">
-                  videocam
-                </span>
+                <Icon name="videocam" size={14} />
                 <span>Chase</span>
               </button>
               <button
@@ -704,9 +704,7 @@ export function GlobalRollercoasterBackground({
                     : 'bg-white/10 text-white/80 hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-body-sm" aria-hidden="true">
-                  visibility
-                </span>
+                <Icon name="visibility" size={14} />
                 <span>POV</span>
               </button>
               <button
@@ -718,9 +716,7 @@ export function GlobalRollercoasterBackground({
                     : 'bg-white/10 text-white/80 hover:text-white'
                 }`}
               >
-                <span className="material-symbols-outlined text-body-sm" aria-hidden="true">
-                  {autoCruise ? 'pause' : 'play_arrow'}
-                </span>
+                <Icon name={autoCruise ? 'pause' : 'play_arrow'} size={14} />
                 <span>{autoCruise ? 'Pause' : 'Auto'}</span>
               </button>
             </div>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { buildBlueSkyParkWorld, ParkWorldHandles } from '../utils/parkWorld3D';
 import { SeasonId } from '../utils/season';
+import { Icon } from './Icon';
 
 export type ExperienceRideId =
   | 'coaster'
@@ -318,6 +319,7 @@ export function RideExperienceModal({
   const [actionActive, setActionActive] = useState(false);
   const [paused, setPaused] = useState(false);
   const [dropPov, setDropPov] = useState(false);
+  const [hudHidden, setHudHidden] = useState(false);
   const [hud, setHud] = useState({
     label1: 'Altitude',
     val1: '18m',
@@ -2477,9 +2479,9 @@ export function RideExperienceModal({
       role="dialog"
       aria-modal="true"
       aria-label={`3D Virtual Ride Experience: ${activeMeta.name}`}
-      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#020a16]/90 backdrop-blur-md p-3 sm:p-6"
+      className="fixed inset-0 z-[60] flex items-center justify-center bg-[#020a16]/95 p-0 sm:p-6"
     >
-      <div className="relative w-full max-w-6xl h-[88vh] rounded-2xl overflow-hidden border border-white/15 bg-[#031124] shadow-2xl flex flex-col">
+      <div className="relative w-full sm:max-w-6xl h-[100dvh] sm:h-[88vh] rounded-none sm:rounded-2xl overflow-hidden sm:border border-white/15 bg-[#031124] shadow-2xl flex flex-col">
         {/* Interactive 3D Viewport */}
         <div
           ref={canvasHostRef}
@@ -2503,12 +2505,12 @@ export function RideExperienceModal({
           onPointerLeave={() => {
             isDraggingRef.current = false;
           }}
-          className="absolute inset-0 w-full h-full cursor-grab active:cursor-grabbing"
+          className="absolute inset-0 w-full h-full touch-none cursor-grab active:cursor-grabbing"
         />
 
-        {/* Top Bar: Ride Switcher & Close */}
-        <div className="relative z-10 p-4 sm:p-5 bg-gradient-to-b from-[#031124]/90 via-[#031124]/50 to-transparent flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-          <div className="flex flex-wrap items-center gap-1.5 p-1 rounded-full bg-[#031124]/80 backdrop-blur-xl border border-white/15 pointer-events-auto">
+        {/* Top Bar: Single-Row Horizontally Swipeable Ride Switcher + Pinned Close */}
+        <div className="relative z-10 px-3 pt-3 pb-2 sm:p-5 bg-gradient-to-b from-[#031124]/90 via-[#031124]/45 to-transparent flex items-center gap-2 pointer-events-none">
+          <div className="flex-1 min-w-0 flex items-center gap-1.5 p-1 rounded-full bg-[#031124]/85 border border-white/15 overflow-x-auto no-scrollbar pointer-events-auto">
             {RIDE_LIST.map((ride) => {
               const selected = ride.id === rideId;
               return (
@@ -2516,15 +2518,13 @@ export function RideExperienceModal({
                   key={ride.id}
                   type="button"
                   onClick={() => onSelectRide(ride.id)}
-                  className={`inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full font-label text-label-sm transition-all ${
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 transition-colors ${
                     selected
                       ? 'bg-accent-gold text-light-primary shadow-sm'
                       : 'text-white/80 hover:text-white hover:bg-white/10'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                    {ride.icon}
-                  </span>
+                  <Icon name={ride.icon} size={15} />
                   <span>{ride.shortName}</span>
                 </button>
               );
@@ -2533,127 +2533,134 @@ export function RideExperienceModal({
 
           <button
             type="button"
+            onClick={() => setHudHidden((prev) => !prev)}
+            aria-label={hudHidden ? 'Show ride controls' : 'Hide ride controls'}
+            title={hudHidden ? 'Show Controls' : 'Hide Controls'}
+            className="pointer-events-auto w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-full bg-[#031124]/85 border border-white/20 text-white/85 hover:text-white inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+          >
+            <Icon name={hudHidden ? 'visibility' : 'visibility_off'} size={16} />
+            <span className="hidden md:inline font-label text-label-sm">
+              {hudHidden ? 'Show HUD' : 'Hide HUD'}
+            </span>
+          </button>
+
+          <button
+            type="button"
             onClick={onClose}
             aria-label="Exit 3D Ride Simulator"
-            className="pointer-events-auto inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#031124]/85 backdrop-blur-xl border border-white/20 text-white font-label text-label-sm hover:bg-light-secondary hover:border-light-secondary transition-colors"
+            className="pointer-events-auto w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full bg-[#031124]/85 border border-white/20 text-white font-label text-label-sm hover:bg-light-secondary hover:border-light-secondary inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
           >
-            <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-              close
-            </span>
-            <span>Exit Ride</span>
+            <Icon name="close" size={16} />
+            <span className="hidden sm:inline">Exit Ride</span>
           </button>
         </div>
 
-        {/* Bottom HUD & Interactive Ride Controls */}
-        <div className="relative z-10 mt-auto p-4 sm:p-6 bg-gradient-to-t from-[#031124]/95 via-[#031124]/60 to-transparent flex flex-col lg:flex-row lg:items-end justify-between gap-4 pointer-events-none">
-          <div className="max-w-md pointer-events-auto">
-            <span className="inline-flex items-center gap-2 font-mono text-label-sm uppercase tracking-wider text-accent-gold mb-1">
-              <span className="w-2 h-2 rounded-full bg-light-secondary animate-pulse" />
-              Blue Sky Virtual Ride Simulator · Drag to Look
-            </span>
-            <h3 className="font-headline text-headline-lg-mobile sm:text-headline-md text-white">
-              {activeMeta.name}
-            </h3>
-            <p className="text-body-sm text-white/80 mt-1">{activeMeta.tagline}</p>
+        {/* Bottom HUD & Interactive Ride Controls (compact on mobile, toggleable) */}
+        {!hudHidden && (
+          <div className="relative z-10 mt-auto px-3 pb-3 pt-6 sm:p-6 bg-gradient-to-t from-[#031124]/95 via-[#031124]/65 to-transparent flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4 pointer-events-none">
+            <div className="max-w-md pointer-events-auto">
+              <span className="hidden sm:inline-flex items-center gap-2 font-mono text-label-sm uppercase tracking-wider text-accent-gold mb-1">
+                <span className="w-2 h-2 rounded-full bg-light-secondary animate-pulse" />
+                Blue Sky Virtual Ride Simulator · Drag to Look
+              </span>
+              <h3 className="font-headline text-title-lg sm:text-headline-md text-white leading-tight">
+                {activeMeta.name}
+              </h3>
+              <p className="hidden sm:block text-body-sm text-white/80 mt-1">
+                {activeMeta.tagline}
+              </p>
 
-            <div className="flex flex-wrap items-center gap-2.5 mt-4">
-              <button
-                type="button"
-                onClick={() => setActionActive((prev) => !prev)}
-                className={`btn-sheen inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-label text-label-sm shadow-lg transition-all ${
-                  actionActive
-                    ? 'bg-light-secondary text-white'
-                    : 'bg-accent-gold text-light-primary hover:brightness-105'
-                }`}
-              >
-                <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                  bolt
-                </span>
-                <span>
-                  {actionActive
-                    ? activeMeta.primaryActionActiveLabel
-                    : activeMeta.primaryActionLabel}
-                </span>
-              </button>
-
-              {(rideId === 'drop-tower' || rideId === 'spin-racer') && (
+              <div className="flex flex-wrap items-center gap-2 mt-2.5 sm:mt-4">
                 <button
                   type="button"
-                  onClick={() => setDropPov((prev) => !prev)}
-                  className={`inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full border font-label text-label-sm transition-colors ${
-                    dropPov
-                      ? 'bg-accent-sky text-light-primary border-accent-sky'
-                      : 'bg-white/10 backdrop-blur-md border-white/20 text-white hover:bg-white/20'
+                  onClick={() => setActionActive((prev) => !prev)}
+                  className={`btn-sheen inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-5 sm:py-2.5 rounded-full font-label text-label-sm shadow-lg transition-all ${
+                    actionActive
+                      ? 'bg-light-secondary text-white'
+                      : 'bg-accent-gold text-light-primary hover:brightness-105'
                   }`}
                 >
-                  <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                    {dropPov ? 'videocam' : 'visibility'}
-                  </span>
+                  <Icon name="bolt" size={15} />
                   <span>
-                    {dropPov
-                      ? rideId === 'spin-racer'
-                        ? 'Track Cam'
-                        : 'Tower Cam'
-                      : 'Seat POV'}
+                    {actionActive
+                      ? activeMeta.primaryActionActiveLabel
+                      : activeMeta.primaryActionLabel}
                   </span>
                 </button>
-              )}
 
-              <button
-                type="button"
-                onClick={() => setPaused((prev) => !prev)}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white font-label text-label-sm hover:bg-white/20 transition-colors"
-              >
-                <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                  {paused ? 'play_arrow' : 'pause'}
-                </span>
-                <span>{paused ? 'Resume' : 'Pause'}</span>
-              </button>
+                {(rideId === 'drop-tower' || rideId === 'spin-racer') && (
+                  <button
+                    type="button"
+                    onClick={() => setDropPov((prev) => !prev)}
+                    className={`inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full border font-label text-label-sm transition-colors ${
+                      dropPov
+                        ? 'bg-accent-sky text-light-primary border-accent-sky'
+                        : 'bg-white/10 border-white/20 text-white hover:bg-white/20'
+                    }`}
+                  >
+                    <Icon name={dropPov ? 'videocam' : 'visibility'} size={15} />
+                    <span>
+                      {dropPov
+                        ? rideId === 'spin-racer'
+                          ? 'Track'
+                          : 'Tower'
+                        : 'Seat POV'}
+                    </span>
+                  </button>
+                )}
 
-              <button
-                type="button"
-                onClick={() => {
-                  onClose();
-                  onBookPasses();
-                }}
-                className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-full bg-white/10 backdrop-blur-md border border-accent-gold/40 text-accent-gold font-label text-label-sm hover:bg-accent-gold hover:text-light-primary transition-colors"
-              >
-                <span className="material-symbols-outlined text-body-md" aria-hidden="true">
-                  confirmation_number
+                <button
+                  type="button"
+                  onClick={() => setPaused((prev) => !prev)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-white/10 border border-white/20 text-white font-label text-label-sm hover:bg-white/20 transition-colors"
+                >
+                  <Icon name={paused ? 'play_arrow' : 'pause'} size={15} />
+                  <span>{paused ? 'Resume' : 'Pause'}</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onBookPasses();
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-white/10 border border-accent-gold/40 text-accent-gold font-label text-label-sm hover:bg-accent-gold hover:text-light-primary transition-colors"
+                >
+                  <Icon name="confirmation_number" size={15} />
+                  <span>Book Pass</span>
+                </button>
+              </div>
+            </div>
+
+            {/* Live Simulator Telemetry */}
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 rounded-xl bg-[#031124]/85 border border-white/15 px-3 py-2.5 sm:p-4 text-white pointer-events-auto">
+              <div className="flex flex-col">
+                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-white/60">
+                  {hud.label1}
                 </span>
-                <span>Book Real Pass</span>
-              </button>
+                <span className="font-mono text-body-sm sm:text-title-lg text-accent-sky tabular-nums">
+                  {hud.val1}
+                </span>
+              </div>
+              <div className="flex flex-col border-l border-white/15 pl-2.5 sm:pl-3">
+                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-white/60">
+                  {hud.label2}
+                </span>
+                <span className="font-mono text-body-sm sm:text-title-lg text-accent-gold tabular-nums">
+                  {hud.val2}
+                </span>
+              </div>
+              <div className="flex flex-col border-l border-white/15 pl-2.5 sm:pl-3">
+                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-white/60">
+                  {hud.label3}
+                </span>
+                <span className="font-mono text-body-sm sm:text-title-lg text-white tabular-nums truncate">
+                  {hud.val3}
+                </span>
+              </div>
             </div>
           </div>
-
-          {/* Live Simulator Telemetry */}
-          <div className="grid grid-cols-3 gap-3 rounded-xl bg-[#031124]/80 backdrop-blur-xl border border-white/15 p-4 text-white pointer-events-auto">
-            <div className="flex flex-col">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-white/60">
-                {hud.label1}
-              </span>
-              <span className="font-mono text-title-md sm:text-title-lg text-accent-sky tabular-nums">
-                {hud.val1}
-              </span>
-            </div>
-            <div className="flex flex-col border-l border-white/15 pl-3">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-white/60">
-                {hud.label2}
-              </span>
-              <span className="font-mono text-title-md sm:text-title-lg text-accent-gold tabular-nums">
-                {hud.val2}
-              </span>
-            </div>
-            <div className="flex flex-col border-l border-white/15 pl-3">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-white/60">
-                {hud.label3}
-              </span>
-              <span className="font-mono text-title-md sm:text-title-lg text-white tabular-nums">
-                {hud.val3}
-              </span>
-            </div>
-          </div>
-        </div>
+        )}
       </div>
     </div>
   );

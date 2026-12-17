@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { FAQS } from '../data/parkData';
+import { Icon } from './Icon';
 
 export function LocationFaqSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(0);
@@ -24,27 +25,21 @@ export function LocationFaqSection() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
             <div className="p-5 rounded-xl bg-white/95 border border-white/30 shadow-xl flex flex-col gap-2">
-              <span className="material-symbols-outlined text-light-secondary text-headline-md" aria-hidden="true">
-                schedule
-              </span>
+              <Icon name="schedule" size={24} className="text-light-secondary" />
               <p className="font-title text-title-md text-light-primary">Theme Park Hours</p>
               <p className="text-body-sm text-light-on-surface-variant">
                 Friday – Sunday: 4:00 PM – 11:00 PM (Mon–Thu open for private event bookings)
               </p>
             </div>
             <div className="p-5 rounded-xl bg-white/95 border border-white/30 shadow-xl flex flex-col gap-2">
-              <span className="material-symbols-outlined text-light-primary text-headline-md" aria-hidden="true">
-                local_parking
-              </span>
+              <Icon name="local_parking" size={24} className="text-light-primary" />
               <p className="font-title text-title-md text-light-primary">Parking &amp; Dining</p>
               <p className="text-body-sm text-light-on-surface-variant">
                 Dedicated township parking and BYB Metro food stalls &amp; restaurants on site.
               </p>
             </div>
             <div className="sm:col-span-2 p-5 rounded-xl bg-white/95 border border-accent-gold/40 shadow-xl flex items-start gap-3.5">
-              <span className="material-symbols-outlined text-accent-gold text-headline-md shrink-0 mt-0.5" aria-hidden="true">
-                account_balance
-              </span>
+              <Icon name="account_balance" size={24} className="text-accent-gold mt-0.5" />
               <div>
                 <p className="font-title text-title-md text-light-primary">
                   Adjacent Landmark: St. Vincent Ferrer Prayer Park
@@ -61,9 +56,7 @@ export function LocationFaqSection() {
           <div className="mt-2 rounded-2xl overflow-hidden border border-white/20 bg-[#031124]/80 shadow-2xl">
             <div className="px-4 py-3 flex items-center justify-between gap-3 border-b border-white/10">
               <div className="flex items-center gap-2 text-white">
-                <span className="material-symbols-outlined text-accent-gold text-body-lg" aria-hidden="true">
-                  location_on
-                </span>
+                <Icon name="location_on" size={18} className="text-accent-gold" />
                 <span className="font-label text-label-sm">
                   Blue Sky Theme Park · BYB Metro, Brgy. Bani, Bayambang
                 </span>
@@ -109,14 +102,13 @@ export function LocationFaqSection() {
                     className="w-full px-5 py-4 flex items-center justify-between gap-4 text-left font-title text-title-md text-light-primary hover:bg-light-surface-container-low/60 transition-colors"
                   >
                     <span>{faq.question}</span>
-                    <span
-                      className={`material-symbols-outlined text-light-primary transition-transform duration-200 ${
+                    <Icon
+                      name="expand_more"
+                      size={20}
+                      className={`text-light-primary transition-transform duration-200 ${
                         isOpen ? 'rotate-180' : ''
                       }`}
-                      aria-hidden="true"
-                    >
-                      expand_more
-                    </span>
+                    />
                   </button>
                   {isOpen && (
                     <div className="px-5 pb-4 text-body-sm text-light-on-surface-variant border-t border-light-outline-variant/40 pt-3">

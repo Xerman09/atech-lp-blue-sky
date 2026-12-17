@@ -1,4 +1,5 @@
 import { BookingTab, EVENTS_IMAGE } from '../data/parkData';
+import { Icon } from './Icon';
 
 interface EventsSectionProps {
   onSelectBookingTab: (tab: BookingTab) => void;
@@ -33,10 +34,8 @@ export function EventsSection({ onSelectBookingTab }: EventsSectionProps) {
           </div>
 
           {/* Floating Architectural Tag */}
-          <div className="hidden sm:flex items-center gap-3 absolute -bottom-5 left-6 rounded-xl bg-[#00274A]/90 backdrop-blur-xl border border-white/15 px-5 py-3.5 shadow-xl">
-            <span className="material-symbols-outlined text-accent-gold text-headline-md" aria-hidden="true">
-              workspace_premium
-            </span>
+          <div className="hidden sm:flex items-center gap-3 absolute -bottom-5 left-6 rounded-xl bg-[#00274A]/95 border border-white/15 px-5 py-3.5 shadow-xl">
+            <Icon name="workspace_premium" size={24} className="text-accent-gold" />
             <div>
               <p className="font-title text-title-md text-white leading-tight">
                 Climate-Controlled Grand Pavilion
@@ -83,9 +82,7 @@ export function EventsSection({ onSelectBookingTab }: EventsSectionProps) {
               onClick={() => onSelectBookingTab('events')}
               className="btn-sheen inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-accent-gold text-light-primary font-label text-label-lg shadow-lg shadow-accent-gold/25 hover:brightness-105 transition-all duration-state-change"
             >
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                event_available
-              </span>
+              <Icon name="event_available" size={20} />
               <span>Request Venue Quote</span>
             </a>
           </div>

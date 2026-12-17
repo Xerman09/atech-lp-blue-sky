@@ -7,6 +7,7 @@ import {
   PassId,
 } from '../data/parkData';
 import { SEASONS, SeasonId } from '../utils/season';
+import { Icon } from './Icon';
 
 interface BookingSectionProps {
   season: SeasonId;
@@ -97,9 +98,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
                   : 'text-white/80 hover:text-white'
               }`}
             >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                attractions
-              </span>
+              <Icon name="attractions" size={18} />
               <span>Park Passes</span>
             </button>
             <button
@@ -115,9 +114,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
                   : 'text-white/80 hover:text-white'
               }`}
             >
-              <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-                celebration
-              </span>
+              <Icon name="celebration" size={18} />
               <span>Events Center</span>
             </button>
           </div>
@@ -159,12 +156,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
                       key={perk}
                       className="inline-flex items-center gap-1 text-label-sm text-light-on-surface-variant"
                     >
-                      <span
-                        className="material-symbols-outlined text-body-sm text-light-secondary"
-                        aria-hidden="true"
-                      >
-                        check_circle
-                      </span>
+                      <Icon name="check_circle" size={14} className="text-light-secondary" />
                       {perk}
                     </span>
                   ))}
@@ -255,12 +247,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
             </div>
 
             <div className="p-3.5 rounded-lg bg-white/5 border border-accent-gold/25 flex items-start gap-2.5">
-              <span
-                className="material-symbols-outlined text-body-lg text-accent-gold shrink-0 mt-0.5"
-                aria-hidden="true"
-              >
-                {seasonConfig.icon}
-              </span>
+              <Icon name={seasonConfig.icon} size={18} className="text-accent-gold mt-0.5" />
               <div>
                 <p className="font-label text-label-sm text-accent-gold">
                   {seasonConfig.bookingBonusTitle}
@@ -274,9 +261,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               onClick={confirmPassBooking}
               className="btn-sheen w-full mt-2 inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg shadow-lg shadow-light-secondary/35 hover:brightness-110 transition-all duration-state-change"
             >
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                confirmation_number
-              </span>
+              <Icon name="confirmation_number" size={20} />
               <span>Reserve Weekend Passes</span>
             </button>
 
@@ -372,9 +357,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               type="submit"
               className="btn-sheen inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-lg hover:bg-light-primary-container transition-all duration-state-change"
             >
-              <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
-                send
-              </span>
+              <Icon name="send" size={20} />
               <span>Send Events Inquiry</span>
             </button>
           </div>
