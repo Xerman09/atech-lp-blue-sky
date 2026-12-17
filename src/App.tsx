@@ -7,6 +7,7 @@ import { GlobalRollercoasterBackground } from './components/GlobalRollercoasterB
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { HighlightsStrip } from './components/HighlightsStrip';
+import { Icon } from './components/Icon';
 import { LocationFaqSection } from './components/LocationFaqSection';
 import { ExperienceRideId, RideExperienceModal } from './components/RideExperienceModal';
 import { RidesSection } from './components/RidesSection';
@@ -94,7 +95,42 @@ export default function App() {
           <LocationFaqSection />
         </main>
         <Footer season={season} />
+        {/* Mobile safe spacer for sticky bottom quick-action bar */}
+        <div className="h-16 sm:hidden" aria-hidden="true" />
       </div>
+
+      {/* Mobile-Only Sticky Thumb-Friendly Quick-Action Bar */}
+      {activeRide === null && (
+        <nav
+          aria-label="Mobile quick actions"
+          className="sm:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-2 bg-[#031124]/95 border-t border-white/15 shadow-2xl flex items-center gap-2"
+          style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
+        >
+          <button
+            type="button"
+            onClick={() => setActiveRide('coaster')}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-accent-gold text-light-primary font-label text-label-sm shadow-md active:scale-[0.98] transition-transform"
+          >
+            <Icon name="play_circle" size={16} />
+            <span>Try 3D Rides</span>
+          </button>
+          <a
+            href="#passes"
+            onClick={() => setBookingTab('park')}
+            className="flex-1 inline-flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-full bg-light-secondary text-white font-label text-label-sm shadow-md active:scale-[0.98] transition-transform"
+          >
+            <Icon name="confirmation_number" size={16} />
+            <span>Book Passes</span>
+          </a>
+          <a
+            href="#rides"
+            aria-label="Jump to Rides"
+            className="w-10 h-10 rounded-full bg-white/10 border border-white/15 text-white inline-flex items-center justify-center shrink-0 active:scale-[0.96] transition-transform"
+          >
+            <Icon name="attractions" size={18} />
+          </a>
+        </nav>
+      )}
 
       {/* Interactive 3D Virtual Ride Simulator Modal (still accessible on demand) */}
       <RideExperienceModal

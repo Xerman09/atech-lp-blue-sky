@@ -13,7 +13,7 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
   const seasonConfig = SEASONS[season];
   const isChristmas = season === 'christmas';
   return (
-    <section className="relative min-h-[94vh] bg-gradient-to-b from-[#031124]/65 via-[#031124]/30 to-transparent text-light-on-primary overflow-hidden flex flex-col justify-between pt-28 pb-12">
+    <section className="relative min-h-[88vh] sm:min-h-[94vh] bg-gradient-to-b from-[#031124]/65 via-[#031124]/30 to-transparent text-light-on-primary overflow-hidden flex flex-col justify-between pt-20 pb-8 sm:pt-28 sm:pb-12">
       {/* Subtle Ferris Wheel Backdrop Feathered Seamlessly Over Live 3D Scene */}
       <img
         src={HERO_IMAGE}
@@ -32,17 +32,20 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
       />
 
       {/* Hero Core Content */}
-      <div className="relative z-10 max-w-7xl mx-auto px-6 my-auto py-12 flex flex-col items-center text-center gap-7">
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 my-auto py-6 sm:py-12 flex flex-col items-center text-center gap-5 sm:gap-7">
         <span
           role="status"
-          className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white font-label text-label-sm shadow-lg"
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white font-label text-[11px] sm:text-label-sm shadow-lg"
         >
           <span
-            className={`w-2 h-2 rounded-full animate-pulse ${
+            className={`w-2 h-2 rounded-full animate-pulse shrink-0 ${
               isChristmas ? 'bg-light-secondary ring-2 ring-accent-gold/70' : 'bg-accent-gold'
             }`}
           />
-          <span>
+          <span className="sm:hidden">
+            {seasonConfig.heroBadgePrefix} · Fri–Sun 4–11 PM · BYB Metro
+          </span>
+          <span className="hidden sm:inline">
             {seasonConfig.heroBadgePrefix} · Open Fri–Sun · 4:00 PM – 11:00 PM · BYB Metro
           </span>
         </span>
@@ -54,14 +57,14 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
           </div>
         )}
 
-        <h1 className="font-headline text-[40px] leading-[46px] sm:text-[64px] sm:leading-[70px] tracking-tight text-white max-w-4xl text-balance drop-shadow-xl">
+        <h1 className="font-headline text-[36px] leading-[42px] sm:text-[64px] sm:leading-[70px] tracking-tight text-white max-w-4xl text-balance drop-shadow-xl">
           Where Pangasinan Comes to{' '}
           <span className="bg-gradient-to-r from-accent-gold via-[#FFDCC1] to-accent-sky bg-clip-text text-transparent">
             Play &amp; Celebrate
           </span>
         </h1>
 
-        <p className="font-body text-body-lg sm:text-[20px] sm:leading-[32px] text-white/85 max-w-2xl text-pretty">
+        <p className="font-body text-body-md sm:text-[20px] sm:leading-[32px] text-white/85 max-w-2xl text-pretty">
           Soar 50 meters above Bayambang aboard Sola, chill inside Snow World, or
           host unforgettable concerts and milestones at our 800-seat Events Center.
         </p>

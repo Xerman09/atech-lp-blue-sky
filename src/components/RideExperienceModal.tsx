@@ -314,13 +314,18 @@ export function RideExperienceModal({
   const pausedRef = useRef(false);
   const dropPovRef = useRef(false);
   const lookOffsetRef = useRef({ x: 0, y: 0 });
+  const touchSteerRef = useRef<-1 | 0 | 1>(0);
   const isDraggingRef = useRef(false);
   const lastPointerRef = useRef({ x: 0, y: 0 });
+  const lastTapRef = useRef(0);
 
   const [actionActive, setActionActive] = useState(false);
   const [paused, setPaused] = useState(false);
   const [dropPov, setDropPov] = useState(false);
   const [hudHidden, setHudHidden] = useState(false);
+  const [rideSheetOpen, setRideSheetOpen] = useState(false);
+  const [showLookHint, setShowLookHint] = useState(true);
+  const [isCameraOffCenter, setIsCameraOffCenter] = useState(false);
   const [hud, setHud] = useState({
     label1: 'Altitude',
     val1: '18m',
@@ -338,7 +343,13 @@ export function RideExperienceModal({
     actionActiveRef.current = false;
     pausedRef.current = false;
     dropPovRef.current = false;
+    touchSteerRef.current = 0;
     lookOffsetRef.current = { x: 0, y: 0 };
+    setIsCameraOffCenter(false);
+    setRideSheetOpen(false);
+    setShowLookHint(true);
+
+    const hintTimer = window.setTimeout(() => setShowLookHint(false), 3200);
 
     if (rideId) {
       requestAnimationFrame(() => {
@@ -348,6 +359,7 @@ export function RideExperienceModal({
         }
       });
     }
+    return () => window.clearTimeout(hintTimer);
   }, [rideId]);
 
   useEffect(() => {
@@ -392,7 +404,9 @@ export function RideExperienceModal({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+    renderer.setPixelRatio(
+      window.innerWidth < 640 ? 1 : Math.min(window.devicePixelRatio, 1.25)
+    );
     renderer.setSize(host.clientWidth, host.clientHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.2;
@@ -1612,8 +1626,8 @@ export function RideExperienceModal({
       updateRide = (dt, elapsed) => {
         if (!pausedRef.current) {
           const player = entities[0];
-          // Steer player via A/D, ArrowLeft/ArrowRight, or horizontal drag offset
-          let steer = -lookOffsetRef.current.x * 1.6;
+          // Steer player via A/D, ArrowLeft/ArrowRight, mobile touch pads, or horizontal drag offset
+          let steer = -lookOffsetRef.current.x * 1.6 + touchSteerRef.current * 2.6;
           if (keysDown.has('a') || keysDown.has('arrowleft')) steer += 2.6;
           if (keysDown.has('d') || keysDown.has('arrowright')) steer -= 2.6;
           player.heading += steer * dt;
@@ -2496,6 +2510,12 @@ export function RideExperienceModal({
         <div
           ref={canvasHostRef}
           onPointerDown={(e) => {
+            const now = Date.now();
+            if (now - lastTapRef.current < 300) {
+              lookOffsetRef.current = { x: 0, y: 0 };
+              setIsCameraOffCenter(false);
+            }
+            lastTapRef.current = now;
             isDraggingRef.current = true;
             lastPointerRef.current = { x: e.clientX, y: e.clientY };
           }}
@@ -2504,10 +2524,13 @@ export function RideExperienceModal({
             const dx = (e.clientX - lastPointerRef.current.x) * 0.004;
             const dy = (e.clientY - lastPointerRef.current.y) * 0.004;
             lastPointerRef.current = { x: e.clientX, y: e.clientY };
-            lookOffsetRef.current = {
-              x: THREE.MathUtils.clamp(lookOffsetRef.current.x + dx, -1.5, 1.5),
-              y: THREE.MathUtils.clamp(lookOffsetRef.current.y - dy, -1.0, 1.0),
-            };
+            const nextX = THREE.MathUtils.clamp(lookOffsetRef.current.x + dx, -1.5, 1.5);
+            const nextY = THREE.MathUtils.clamp(lookOffsetRef.current.y - dy, -1.0, 1.0);
+            lookOffsetRef.current = { x: nextX, y: nextY };
+            if (showLookHint) setShowLookHint(false);
+            if (Math.abs(nextX) > 0.14 || Math.abs(nextY) > 0.14) {
+              setIsCameraOffCenter(true);
+            }
           }}
           onPointerUp={() => {
             isDraggingRef.current = false;
@@ -2518,8 +2541,11 @@ export function RideExperienceModal({
           className="absolute inset-0 w-full h-full touch-none cursor-grab active:cursor-grabbing"
         />
 
-        {/* Top Bar: Single-Row Horizontally Swipeable Ride Switcher + Step Arrows + Pinned Close */}
-        <div className="relative z-10 px-3 pt-3 pb-2 sm:p-5 bg-gradient-to-b from-[#031124]/90 via-[#031124]/45 to-transparent flex items-center gap-2 pointer-events-none">
+        {/* Top Bar: Single-Row Horizontally Swipeable Ride Switcher + Step Arrows + Quick Grid + Pinned Close */}
+        <div
+          className="relative z-10 px-3 pb-2 sm:p-5 bg-gradient-to-b from-[#031124]/90 via-[#031124]/45 to-transparent flex items-center gap-1.5 sm:gap-2 pointer-events-none"
+          style={{ paddingTop: 'max(0.75rem, env(safe-area-inset-top))' }}
+        >
           <div className="flex-1 min-w-0 flex items-center p-1 rounded-full bg-[#031124]/85 border border-white/15 pointer-events-auto">
             <button
               type="button"
@@ -2582,6 +2608,20 @@ export function RideExperienceModal({
 
           <button
             type="button"
+            onClick={() => setRideSheetOpen((prev) => !prev)}
+            aria-label="All 10 rides"
+            title="All 10 Rides"
+            className={`pointer-events-auto w-9 h-9 rounded-full border inline-flex items-center justify-center shrink-0 transition-colors ${
+              rideSheetOpen
+                ? 'bg-accent-gold text-light-primary border-accent-gold'
+                : 'bg-[#031124]/85 border-white/20 text-white/85 hover:text-white'
+            }`}
+          >
+            <Icon name="grid_view" size={16} />
+          </button>
+
+          <button
+            type="button"
             onClick={() => setHudHidden((prev) => !prev)}
             aria-label={hudHidden ? 'Show ride controls' : 'Hide ride controls'}
             title={hudHidden ? 'Show Controls' : 'Hide Controls'}
@@ -2604,9 +2644,123 @@ export function RideExperienceModal({
           </button>
         </div>
 
+        {/* Auto-fading Touch-Look Hint & Recenter Pill */}
+        <div className="relative z-10 px-3 flex items-center justify-center gap-2 pointer-events-none">
+          {showLookHint && !rideSheetOpen && (
+            <span className="px-3 py-1 rounded-full bg-[#031124]/75 border border-white/15 text-white/85 font-mono text-[11px] tracking-wide">
+              Drag to look 360° · Double-tap to recenter
+            </span>
+          )}
+          {isCameraOffCenter && !showLookHint && !rideSheetOpen && (
+            <button
+              type="button"
+              onClick={() => {
+                lookOffsetRef.current = { x: 0, y: 0 };
+                setIsCameraOffCenter(false);
+              }}
+              className="pointer-events-auto inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#031124]/85 border border-accent-gold/45 text-accent-gold font-label text-label-sm shadow-md"
+            >
+              <Icon name="center_focus_strong" size={14} />
+              <span>Recenter View</span>
+            </button>
+          )}
+        </div>
+
+        {/* Quick-Pick All 10 Rides Overlay Sheet (especially handy on mobile phones) */}
+        {rideSheetOpen && (
+          <div className="relative z-20 mx-3 mt-1 p-3 rounded-2xl bg-[#031124]/95 border border-white/20 shadow-2xl pointer-events-auto">
+            <div className="flex items-center justify-between mb-2.5 px-1">
+              <span className="font-mono text-[11px] uppercase tracking-wider text-accent-gold">
+                Jump to Any Ride ({RIDE_LIST.length})
+              </span>
+              <button
+                type="button"
+                onClick={() => setRideSheetOpen(false)}
+                aria-label="Close ride list"
+                className="text-white/70 hover:text-white p-1"
+              >
+                <Icon name="close" size={15} />
+              </button>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+              {RIDE_LIST.map((ride) => {
+                const selected = ride.id === rideId;
+                return (
+                  <button
+                    key={ride.id}
+                    type="button"
+                    onClick={() => {
+                      onSelectRide(ride.id);
+                      setRideSheetOpen(false);
+                    }}
+                    className={`flex items-center gap-2 px-3 py-2.5 rounded-xl border font-label text-label-sm text-left transition-colors ${
+                      selected
+                        ? 'bg-accent-gold text-light-primary border-accent-gold shadow-sm'
+                        : 'bg-white/5 border-white/10 text-white/90 hover:bg-white/15'
+                    }`}
+                  >
+                    <Icon name={ride.icon} size={16} />
+                    <span className="truncate">{ride.shortName}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        )}
+
+        {/* Mobile Touch Steering Pads for Space Bumpers */}
+        {rideId === 'space-bumpers' && !hudHidden && !rideSheetOpen && (
+          <div className="relative z-10 mt-auto px-4 pb-2 flex items-center justify-between pointer-events-none sm:hidden">
+            <button
+              type="button"
+              aria-label="Steer Left"
+              onPointerDown={() => {
+                touchSteerRef.current = 1;
+              }}
+              onPointerUp={() => {
+                touchSteerRef.current = 0;
+              }}
+              onPointerLeave={() => {
+                touchSteerRef.current = 0;
+              }}
+              onPointerCancel={() => {
+                touchSteerRef.current = 0;
+              }}
+              className="pointer-events-auto w-14 h-14 rounded-full bg-[#031124]/80 border-2 border-accent-sky/60 text-white active:bg-accent-sky active:text-light-primary inline-flex items-center justify-center shadow-lg select-none touch-none"
+            >
+              <Icon name="chevron_left" size={28} />
+            </button>
+            <span className="px-2.5 py-1 rounded-full bg-[#031124]/70 border border-white/15 font-mono text-[10px] uppercase tracking-wider text-accent-sky">
+              Hold to Steer
+            </span>
+            <button
+              type="button"
+              aria-label="Steer Right"
+              onPointerDown={() => {
+                touchSteerRef.current = -1;
+              }}
+              onPointerUp={() => {
+                touchSteerRef.current = 0;
+              }}
+              onPointerLeave={() => {
+                touchSteerRef.current = 0;
+              }}
+              onPointerCancel={() => {
+                touchSteerRef.current = 0;
+              }}
+              className="pointer-events-auto w-14 h-14 rounded-full bg-[#031124]/80 border-2 border-accent-sky/60 text-white active:bg-accent-sky active:text-light-primary inline-flex items-center justify-center shadow-lg select-none touch-none"
+            >
+              <Icon name="chevron_right" size={28} />
+            </button>
+          </div>
+        )}
+
         {/* Bottom HUD & Interactive Ride Controls (compact on mobile, toggleable) */}
         {!hudHidden && (
-          <div className="relative z-10 mt-auto px-3 pb-3 pt-6 sm:p-6 bg-gradient-to-t from-[#031124]/95 via-[#031124]/65 to-transparent flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4 pointer-events-none">
+          <div
+            className={`relative z-10 ${rideId === 'space-bumpers' ? 'sm:mt-auto' : 'mt-auto'} px-3 pt-4 sm:p-6 bg-gradient-to-t from-[#031124]/95 via-[#031124]/65 to-transparent flex flex-col lg:flex-row lg:items-end justify-between gap-3 sm:gap-4 pointer-events-none`}
+            style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+          >
             <div className="max-w-md pointer-events-auto">
               <span className="hidden sm:inline-flex items-center gap-2 font-mono text-label-sm uppercase tracking-wider text-accent-gold mb-1">
                 <span className="w-2 h-2 rounded-full bg-light-secondary animate-pulse" />

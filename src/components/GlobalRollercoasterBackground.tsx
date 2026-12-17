@@ -278,7 +278,9 @@ export function GlobalRollercoasterBackground({
       return;
     }
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.25));
+    renderer.setPixelRatio(
+      window.innerWidth < 640 ? 1 : Math.min(window.devicePixelRatio, 1.25)
+    );
     renderer.setSize(window.innerWidth, window.innerHeight);
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.18;
@@ -625,7 +627,7 @@ export function GlobalRollercoasterBackground({
       {/* Persistent Floating 3D Coaster Telemetry & Camera Dock */}
       <aside
         aria-label="Live 3D Rollercoaster Controls"
-        className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2"
+        className="fixed bottom-[76px] right-3 sm:bottom-4 sm:right-4 z-40 flex flex-col items-end gap-2"
       >
         {hudExpanded ? (
           <div className="rounded-2xl bg-[#031124]/85 backdrop-blur-xl border border-white/15 p-3.5 text-white shadow-2xl w-[280px] sm:w-[310px]">
@@ -725,10 +727,10 @@ export function GlobalRollercoasterBackground({
           <button
             type="button"
             onClick={() => setHudExpanded(true)}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#031124]/90 backdrop-blur-xl border border-accent-gold/40 text-white font-mono text-label-sm shadow-xl hover:brightness-110 transition-all"
+            className="inline-flex items-center gap-1.5 sm:gap-2 px-3 py-1.5 sm:px-4 sm:py-2 rounded-full bg-[#031124]/90 border border-accent-gold/40 text-white font-mono text-[11px] sm:text-label-sm shadow-xl hover:brightness-110 transition-all"
           >
             <span className="w-2 h-2 rounded-full bg-accent-gold animate-pulse" />
-            <span>3D Coaster · {Math.round(scrollProgress * 100)}%</span>
+            <span>3D · {Math.round(scrollProgress * 100)}%</span>
           </button>
         )}
       </aside>

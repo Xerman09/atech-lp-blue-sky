@@ -33,8 +33,8 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
       : RIDES.filter((ride) => ride.category === selectedCategory);
 
   return (
-    <section id="rides" className="max-w-7xl mx-auto px-6 py-24 w-full flex flex-col gap-12">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 p-6 sm:p-8 rounded-2xl bg-[#031124]/85 border border-white/15 shadow-2xl">
+    <section id="rides" className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-24 w-full flex flex-col gap-6 sm:gap-12">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 p-5 sm:p-8 rounded-2xl bg-[#031124]/85 border border-white/15 shadow-2xl">
         <div className="flex flex-col gap-3 max-w-2xl">
           <span className="font-mono text-label-sm uppercase tracking-widest text-accent-gold">
             Curated Attractions
@@ -52,7 +52,7 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
           <div
             role="tablist"
             aria-label="Filter park rides"
-            className="inline-flex flex-wrap items-center gap-2 p-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md"
+            className="inline-flex items-center gap-1 sm:gap-2 p-1 sm:p-1.5 rounded-full bg-white/10 border border-white/15"
           >
             {RIDE_TABS.map((tab) => {
               const isSelected = selectedCategory === tab.id;
@@ -63,7 +63,7 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
                   role="tab"
                   aria-selected={isSelected}
                   onClick={() => setSelectedCategory(tab.id)}
-                  className={`px-5 py-2 rounded-full font-label text-label-lg transition-all duration-state-change ${
+                  className={`px-3.5 py-1.5 sm:px-5 sm:py-2 rounded-full font-label text-label-sm sm:text-label-lg whitespace-nowrap transition-all duration-state-change ${
                     isSelected
                       ? 'bg-accent-gold text-light-primary shadow-sm'
                       : 'text-white/80 hover:text-white'
@@ -77,11 +77,23 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
         </div>
       </div>
 
-      <div id="rides-grid" className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-stretch">
+      {/* Mobile Swipe Hint */}
+      <div className="flex md:hidden items-center justify-between px-1 text-white/75 font-mono text-[11px] uppercase tracking-wider">
+        <span>{visibleRides.length} Rides Available</span>
+        <span className="inline-flex items-center gap-1 text-accent-gold">
+          <span>Swipe Cards</span>
+          <Icon name="chevron_right" size={14} />
+        </span>
+      </div>
+
+      <div
+        id="rides-grid"
+        className="flex md:grid md:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6 items-stretch overflow-x-auto md:overflow-visible snap-x snap-mandatory no-scrollbar pb-2 md:pb-0 -mx-4 px-4 md:mx-0 md:px-0"
+      >
         {visibleRides.map((ride) => (
           <article
             key={ride.id}
-            className="group h-full flex flex-col rounded-xl bg-white/95 border border-white/30 overflow-hidden shadow-2xl hover:-translate-y-1 transition-all duration-surface-enter"
+            className="group w-[84vw] max-w-[330px] md:w-auto md:max-w-none shrink-0 snap-center h-full flex flex-col rounded-xl bg-white/95 border border-white/30 overflow-hidden shadow-2xl hover:-translate-y-1 transition-all duration-surface-enter"
           >
             <div className="relative h-60 overflow-hidden bg-light-primary">
               <img

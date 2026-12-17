@@ -40,7 +40,9 @@ export type IconName =
   | 'directions_car'
   | 'cyclone'
   | 'chevron_left'
-  | 'chevron_right';
+  | 'chevron_right'
+  | 'grid_view'
+  | 'center_focus_strong';
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: string;
@@ -97,6 +99,25 @@ export function Icon({ name, size = 18, className = '', ...rest }: IconProps) {
       return (
         <svg {...props}>
           <polyline points="9 18 15 12 9 6" />
+        </svg>
+      );
+    case 'grid_view':
+      return (
+        <svg {...props}>
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+      );
+    case 'center_focus_strong':
+      return (
+        <svg {...props}>
+          <circle cx="12" cy="12" r="3" />
+          <path d="M5 9V5h4" />
+          <path d="M19 9V5h-4" />
+          <path d="M5 15v4h4" />
+          <path d="M19 15v4h-4" />
         </svg>
       );
     case 'ac_unit':
