@@ -9,6 +9,7 @@ import { Hero } from './components/Hero';
 import { HighlightsStrip } from './components/HighlightsStrip';
 import { Icon } from './components/Icon';
 import { LocationFaqSection } from './components/LocationFaqSection';
+import { ParkChatbot } from './components/ParkChatbot';
 import { ExperienceRideId, RideExperienceModal } from './components/RideExperienceModal';
 import { RidesSection } from './components/RidesSection';
 import { SeasonalEffects } from './components/SeasonalEffects';
@@ -141,6 +142,15 @@ export default function App() {
           </a>
         </nav>
       )}
+
+      {/* Blue Sky Park Concierge Chatbot */}
+      <ParkChatbot
+        season={season}
+        hidden={activeRide !== null}
+        mobileDockVisible={showMobileDock}
+        onTryRide={setActiveRide}
+        onSelectBookingTab={setBookingTab}
+      />
 
       {/* Interactive 3D Virtual Ride Simulator Modal (still accessible on demand) */}
       <RideExperienceModal
