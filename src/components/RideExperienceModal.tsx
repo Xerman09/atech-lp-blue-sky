@@ -309,6 +309,7 @@ export function RideExperienceModal({
   onBookPasses,
 }: RideExperienceModalProps) {
   const canvasHostRef = useRef<HTMLDivElement>(null);
+  const rideButtonRefs = useRef<Partial<Record<ExperienceRideId, HTMLButtonElement | null>>>({});
   const actionActiveRef = useRef(false);
   const pausedRef = useRef(false);
   const dropPovRef = useRef(false);
@@ -329,7 +330,7 @@ export function RideExperienceModal({
     val3: 'LIVE POV',
   });
 
-  // Reset per-ride interactive state when switching rides
+  // Reset per-ride interactive state & center active ride pill in top switcher
   useEffect(() => {
     setActionActive(false);
     setPaused(false);
@@ -338,6 +339,15 @@ export function RideExperienceModal({
     pausedRef.current = false;
     dropPovRef.current = false;
     lookOffsetRef.current = { x: 0, y: 0 };
+
+    if (rideId) {
+      requestAnimationFrame(() => {
+        const btn = rideButtonRefs.current[rideId];
+        if (btn) {
+          btn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+        }
+      });
+    }
   }, [rideId]);
 
   useEffect(() => {
@@ -2508,27 +2518,66 @@ export function RideExperienceModal({
           className="absolute inset-0 w-full h-full touch-none cursor-grab active:cursor-grabbing"
         />
 
-        {/* Top Bar: Single-Row Horizontally Swipeable Ride Switcher + Pinned Close */}
+        {/* Top Bar: Single-Row Horizontally Swipeable Ride Switcher + Step Arrows + Pinned Close */}
         <div className="relative z-10 px-3 pt-3 pb-2 sm:p-5 bg-gradient-to-b from-[#031124]/90 via-[#031124]/45 to-transparent flex items-center gap-2 pointer-events-none">
-          <div className="flex-1 min-w-0 flex items-center gap-1.5 p-1 rounded-full bg-[#031124]/85 border border-white/15 overflow-x-auto no-scrollbar pointer-events-auto">
-            {RIDE_LIST.map((ride) => {
-              const selected = ride.id === rideId;
-              return (
-                <button
-                  key={ride.id}
-                  type="button"
-                  onClick={() => onSelectRide(ride.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 transition-colors ${
-                    selected
-                      ? 'bg-accent-gold text-light-primary shadow-sm'
-                      : 'text-white/80 hover:text-white hover:bg-white/10'
-                  }`}
-                >
-                  <Icon name={ride.icon} size={15} />
-                  <span>{ride.shortName}</span>
-                </button>
-              );
-            })}
+          <div className="flex-1 min-w-0 flex items-center p-1 rounded-full bg-[#031124]/85 border border-white/15 pointer-events-auto">
+            <button
+              type="button"
+              onClick={() => {
+                const idx = RIDE_LIST.findIndex((r) => r.id === rideId);
+                const prev = RIDE_LIST[(idx - 1 + RIDE_LIST.length) % RIDE_LIST.length];
+                onSelectRide(prev.id);
+              }}
+              aria-label="Previous ride"
+              className="w-7 h-7 rounded-full text-white/75 hover:text-white hover:bg-white/10 inline-flex items-center justify-center shrink-0 transition-colors"
+            >
+              <Icon name="chevron_left" size={16} />
+            </button>
+
+            <div
+              className="flex-1 min-w-0 flex items-center gap-1.5 px-1.5 overflow-x-auto no-scrollbar scroll-smooth"
+              style={{
+                maskImage:
+                  'linear-gradient(to right, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%)',
+                WebkitMaskImage:
+                  'linear-gradient(to right, transparent 0%, black 14px, black calc(100% - 14px), transparent 100%)',
+              }}
+            >
+              {RIDE_LIST.map((ride) => {
+                const selected = ride.id === rideId;
+                return (
+                  <button
+                    key={ride.id}
+                    ref={(el) => {
+                      rideButtonRefs.current[ride.id] = el;
+                    }}
+                    type="button"
+                    onClick={() => onSelectRide(ride.id)}
+                    className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full font-label text-label-sm whitespace-nowrap shrink-0 transition-colors ${
+                      selected
+                        ? 'bg-accent-gold text-light-primary shadow-sm'
+                        : 'text-white/80 hover:text-white hover:bg-white/10'
+                    }`}
+                  >
+                    <Icon name={ride.icon} size={15} />
+                    <span>{ride.shortName}</span>
+                  </button>
+                );
+              })}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                const idx = RIDE_LIST.findIndex((r) => r.id === rideId);
+                const next = RIDE_LIST[(idx + 1) % RIDE_LIST.length];
+                onSelectRide(next.id);
+              }}
+              aria-label="Next ride"
+              className="w-7 h-7 rounded-full text-white/75 hover:text-white hover:bg-white/10 inline-flex items-center justify-center shrink-0 transition-colors"
+            >
+              <Icon name="chevron_right" size={16} />
+            </button>
           </div>
 
           <button

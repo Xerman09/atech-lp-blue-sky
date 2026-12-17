@@ -38,7 +38,9 @@ export type IconName =
   | 'festival'
   | 'train'
   | 'directions_car'
-  | 'cyclone';
+  | 'cyclone'
+  | 'chevron_left'
+  | 'chevron_right';
 
 interface IconProps extends SVGProps<SVGSVGElement> {
   name: string;
@@ -83,6 +85,18 @@ export function Icon({ name, size = 18, className = '', ...rest }: IconProps) {
         <svg {...props}>
           <line x1="18" y1="6" x2="6" y2="18" />
           <line x1="6" y1="6" x2="18" y2="18" />
+        </svg>
+      );
+    case 'chevron_left':
+      return (
+        <svg {...props}>
+          <polyline points="15 18 9 12 15 6" />
+        </svg>
+      );
+    case 'chevron_right':
+      return (
+        <svg {...props}>
+          <polyline points="9 18 15 12 9 6" />
         </svg>
       );
     case 'ac_unit':
