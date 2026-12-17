@@ -2496,7 +2496,9 @@ export function RideExperienceModal({
 
   if (!rideId) return null;
 
-  const activeMeta = RIDE_LIST.find((r) => r.id === rideId) ?? RIDE_LIST[0];
+  const activeIndex = RIDE_LIST.findIndex((r) => r.id === rideId);
+  const activeMeta = RIDE_LIST[activeIndex] ?? RIDE_LIST[0];
+  const nextRide = RIDE_LIST[((activeIndex >= 0 ? activeIndex : 0) + 1) % RIDE_LIST.length];
 
   return (
     <div
@@ -2831,6 +2833,15 @@ export function RideExperienceModal({
                 >
                   <Icon name="confirmation_number" size={15} />
                   <span>Book Pass</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onSelectRide(nextRide.id)}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-accent-sky/20 border border-accent-sky/50 text-white font-label text-label-sm hover:bg-accent-sky hover:text-light-primary active:scale-[0.98] transition-all"
+                >
+                  <span>Next: {nextRide.shortName}</span>
+                  <Icon name="chevron_right" size={15} />
                 </button>
               </div>
             </div>
