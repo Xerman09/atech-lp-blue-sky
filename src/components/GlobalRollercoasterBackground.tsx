@@ -624,10 +624,10 @@ export function GlobalRollercoasterBackground({
         className="fixed inset-0 z-0 w-screen h-screen pointer-events-none"
       />
 
-      {/* Persistent Floating 3D Coaster Telemetry & Camera Dock */}
+      {/* Persistent Floating 3D Coaster Telemetry & Camera Dock (hidden on mobile phones to keep viewport uncluttered) */}
       <aside
         aria-label="Live 3D Rollercoaster Controls"
-        className="fixed bottom-[76px] right-3 sm:bottom-4 sm:right-4 z-40 flex flex-col items-end gap-2"
+        className="hidden sm:flex fixed bottom-4 right-4 z-40 flex-col items-end gap-2"
       >
         {hudExpanded ? (
           <div className="rounded-2xl bg-[#031124]/85 backdrop-blur-xl border border-white/15 p-3.5 text-white shadow-2xl w-[280px] sm:w-[310px]">

@@ -37,6 +37,14 @@ export default function App() {
   const [coasterProgress, setCoasterProgress] = useState(0);
   const [activeRide, setActiveRide] = useState<ExperienceRideId | null>(null);
   const [animationsEnabled, setAnimationsEnabled] = useState<boolean>(getInitialAnimationsPref);
+  const [showMobileDock, setShowMobileDock] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowMobileDock(window.scrollY > 380);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     try {
@@ -99,11 +107,13 @@ export default function App() {
         <div className="h-16 sm:hidden" aria-hidden="true" />
       </div>
 
-      {/* Mobile-Only Sticky Thumb-Friendly Quick-Action Bar */}
+      {/* Mobile-Only Sticky Thumb-Friendly Quick-Action Bar (slides in after scrolling past Hero so buttons never duplicate) */}
       {activeRide === null && (
         <nav
           aria-label="Mobile quick actions"
-          className="sm:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-2 bg-[#031124]/95 border-t border-white/15 shadow-2xl flex items-center gap-2"
+          className={`sm:hidden fixed bottom-0 inset-x-0 z-40 px-3 pt-2 bg-[#031124]/95 border-t border-white/15 shadow-2xl flex items-center gap-2 transition-all duration-300 ${
+            showMobileDock ? 'translate-y-0 opacity-100' : 'translate-y-full opacity-0 pointer-events-none'
+          }`}
           style={{ paddingBottom: 'max(0.5rem, env(safe-area-inset-bottom))' }}
         >
           <button

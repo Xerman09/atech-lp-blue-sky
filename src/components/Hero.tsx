@@ -51,55 +51,57 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
         </span>
 
         {isChristmas && (
-          <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-light-secondary/20 border border-accent-gold/35 text-[#FFDCC1] font-label text-label-sm">
+          <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-light-secondary/20 border border-accent-gold/35 text-[#FFDCC1] font-label text-label-sm">
             <Icon name="ac_unit" size={14} className="text-accent-gold" />
             <span>{seasonConfig.heroSeasonalHint}</span>
           </div>
         )}
 
-        <h1 className="font-headline text-[36px] leading-[42px] sm:text-[64px] sm:leading-[70px] tracking-tight text-white max-w-4xl text-balance drop-shadow-xl">
+        <h1 className="font-headline text-[34px] leading-[40px] sm:text-[64px] sm:leading-[70px] tracking-tight text-white max-w-4xl text-balance drop-shadow-xl">
           Where Pangasinan Comes to{' '}
           <span className="bg-gradient-to-r from-accent-gold via-[#FFDCC1] to-accent-sky bg-clip-text text-transparent">
             Play &amp; Celebrate
           </span>
         </h1>
 
-        <p className="font-body text-body-md sm:text-[20px] sm:leading-[32px] text-white/85 max-w-2xl text-pretty">
+        <p className="font-body text-[15px] leading-[23px] sm:text-[20px] sm:leading-[32px] text-white/85 max-w-2xl text-pretty">
           Soar 50 meters above Bayambang aboard Sola, chill inside Snow World, or
           host unforgettable concerts and milestones at our 800-seat Events Center.
         </p>
 
-        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-3 sm:gap-4 pt-2 w-full sm:w-auto">
+        <div className="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center justify-center gap-2.5 sm:gap-4 pt-1 sm:pt-2 w-full sm:w-auto">
           <button
             type="button"
             onClick={() => onTryRide('coaster')}
-            className="btn-sheen inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-accent-gold text-light-primary font-label text-label-lg shadow-xl shadow-accent-gold/30 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all duration-state-change"
+            className="btn-sheen inline-flex items-center justify-center gap-2.5 px-6 py-3.5 sm:px-8 sm:py-4 rounded-full bg-accent-gold text-light-primary font-label text-label-lg shadow-xl shadow-accent-gold/30 hover:brightness-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white transition-all duration-state-change"
           >
             <Icon name="play_circle" size={20} />
             <span>Try Rides in 3D</span>
           </button>
 
-          <a
-            href="#passes"
-            onClick={() => onSelectBookingTab('park')}
-            className="btn-sheen inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:px-8 sm:py-4 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg shadow-xl shadow-light-secondary/35 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change"
-          >
-            <Icon name="confirmation_number" size={20} />
-            <span>Book Park Passes</span>
-          </a>
+          <div className="grid grid-cols-2 sm:contents gap-2.5">
+            <a
+              href="#passes"
+              onClick={() => onSelectBookingTab('park')}
+              className="btn-sheen inline-flex items-center justify-center gap-2 px-4 py-3 sm:px-8 sm:py-4 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm sm:text-label-lg shadow-xl shadow-light-secondary/35 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change"
+            >
+              <Icon name="confirmation_number" size={18} />
+              <span>Book Passes</span>
+            </a>
 
-          <a
-            href="#passes"
-            onClick={() => onSelectBookingTab('events')}
-            className="inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:py-4 rounded-full border border-white/25 bg-white/10 text-white font-label text-label-lg hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change"
-          >
-            <Icon name="celebration" size={20} />
-            <span>Inquire for Events</span>
-          </a>
+            <a
+              href="#passes"
+              onClick={() => onSelectBookingTab('events')}
+              className="inline-flex items-center justify-center gap-2 px-4 py-3 sm:px-7 sm:py-4 rounded-full border border-white/25 bg-white/10 text-white font-label text-label-sm sm:text-label-lg hover:bg-white/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change"
+            >
+              <Icon name="celebration" size={18} />
+              <span>Events</span>
+            </a>
+          </div>
         </div>
 
         {/* Floating Mini Trust Metrics */}
-        <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-5 w-full max-w-3xl">
+        <div className="mt-3 sm:mt-6 grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-5 w-full max-w-3xl">
           {[
             { value: '50m', label: 'Sola Ferris Wheel' },
             { value: '-5°C', label: 'Indoor Snow World' },

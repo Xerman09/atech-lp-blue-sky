@@ -89,33 +89,32 @@ export function Header({
                 ? '3D & Animations ON — click to switch to Lite Mode for low-spec devices'
                 : 'Lite Mode active (3D & Animations OFF) — click to enable 3D effects'
             }
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change ${
+            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change ${
               animationsEnabled
                 ? 'bg-accent-sky/15 border-accent-sky/40 text-accent-sky hover:bg-accent-sky/25'
                 : 'bg-white/10 border-white/25 text-white/80 hover:text-white'
             }`}
           >
             <Icon name={animationsEnabled ? 'motion_photos_on' : 'motion_photos_off'} size={15} />
-            <span className="hidden sm:inline">{animationsEnabled ? '3D On' : 'Lite'}</span>
+            <span>{animationsEnabled ? '3D On' : 'Lite'}</span>
           </button>
 
           <button
             type="button"
             onClick={cycleSeason}
             title={`Active season: ${seasonConfig.label} (click to switch season)`}
-            className={`inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change hover:brightness-110 ${seasonConfig.accentBadgeClass}`}
+            className={`hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full border font-mono text-label-sm transition-colors duration-state-change hover:brightness-110 ${seasonConfig.accentBadgeClass}`}
           >
             <Icon name={seasonConfig.icon} size={15} />
-            <span className="hidden sm:inline">{seasonConfig.shortLabel}</span>
+            <span>{seasonConfig.shortLabel}</span>
           </button>
 
           <a
             href="#passes"
-            className="btn-sheen inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-sm sm:text-label-lg shadow-lg shadow-light-secondary/30 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change shrink-0"
+            className="hidden sm:inline-flex btn-sheen items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-light-secondary text-light-on-secondary font-label text-label-lg shadow-lg shadow-light-secondary/30 hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-gold transition-all duration-state-change shrink-0"
           >
             <Icon name="confirmation_number" size={16} />
-            <span>Book</span>
-            <span className="hidden sm:inline">Passes</span>
+            <span>Book Passes</span>
           </a>
 
           <button
@@ -143,6 +142,24 @@ export function Header({
               {link.label}
             </a>
           ))}
+          <div className="pt-3 border-t border-white/10 flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={cycleSeason}
+              className={`inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border font-mono text-label-sm ${seasonConfig.accentBadgeClass}`}
+            >
+              <Icon name={seasonConfig.icon} size={15} />
+              <span>Season: {seasonConfig.shortLabel}</span>
+            </button>
+            <a
+              href="#passes"
+              onClick={() => setMobileOpen(false)}
+              className="flex-1 inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full bg-light-secondary text-white font-label text-label-sm"
+            >
+              <Icon name="confirmation_number" size={15} />
+              <span>Book Passes</span>
+            </a>
+          </div>
         </div>
       )}
     </header>
