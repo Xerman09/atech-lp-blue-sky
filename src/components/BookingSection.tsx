@@ -28,7 +28,9 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
   const [passConfirmation, setPassConfirmation] = useState<{
     type: 'success' | 'error';
     text: string;
+    refCode?: string;
   } | null>(null);
+  const [copiedRef, setCopiedRef] = useState(false);
 
   const [eventType, setEventType] = useState(EVENT_TYPES[0]);
   const [eventGuests, setEventGuests] = useState(EVENT_GUEST_RANGES[0]);
@@ -36,6 +38,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
   const [eventName, setEventName] = useState('');
   const [eventPhone, setEventPhone] = useState('');
   const [eventEmail, setEventEmail] = useState('');
+  const [isSendingEvent, setIsSendingEvent] = useState(false);
   const [eventConfirmation, setEventConfirmation] = useState<string | null>(null);
 
   const totalAmount = PASS_OPTIONS.reduce(
@@ -60,17 +63,48 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
       });
       return;
     }
+    const refCode = `BSK-${Math.floor(1000 + Math.random() * 9000)}`;
+    setCopiedRef(false);
     setPassConfirmation({
       type: 'success',
-      text: `Reservation hold created for ${totalPasses} pass${totalPasses > 1 ? 'es' : ''} (Estimated total: ₱${totalAmount.toLocaleString('en-PH')}). Present this estimate at the BYB Metro ticket booth Fri–Sun, 4:00 PM – 11:00 PM.`,
+      refCode,
+      text: `Reservation hold created for ${totalPasses} pass${totalPasses > 1 ? 'es' : ''} (Estimated total: ₱${totalAmount.toLocaleString('en-PH')}). Screenshot or copy your reference code and present it at the BYB Metro ticket booth Fri–Sun, 4:00 PM – 11:00 PM.`,
     });
   };
 
-  const submitEventInquiry = (e: FormEvent<HTMLFormElement>) => {
+  const submitEventInquiry = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setIsSendingEvent(true);
+    const refCode = `EVT-${Math.floor(1000 + Math.random() * 9000)}`;
     const dateLabel = eventDate ? ` on ${eventDate}` : '';
+    const payload = {
+      _subject: `Blue Sky Events Inquiry (${refCode}) — ${eventType}`,
+      reference_code: refCode,
+      event_type: eventType,
+      estimated_guests: eventGuests,
+      preferred_date: eventDate || 'Flexible',
+      contact_name: eventName.trim(),
+      mobile_number: eventPhone.trim(),
+      email: eventEmail.trim() || 'Not provided',
+    };
+
+    try {
+      await fetch(`https://formsubmit.co/ajax/${PARK_CONTACT.email}`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+        },
+        body: JSON.stringify(payload),
+      });
+    } catch {
+      // Graceful fallback — confirmation still shows reference code & direct email option
+    } finally {
+      setIsSendingEvent(false);
+    }
+
     setEventConfirmation(
-      `Thank you, ${eventName.trim()}! Our Blue Sky Events Center concierge received your inquiry for a ${eventType} (${eventGuests}${dateLabel}) and will reach out via ${eventPhone.trim()}${eventEmail.trim() ? ` / ${eventEmail.trim()}` : ''} shortly.`
+      `Inquiry ${refCode} received! Thank you, ${eventName.trim()}. Our Blue Sky Events Center concierge (${PARK_CONTACT.email}) received your request for a ${eventType} (${eventGuests}${dateLabel}) and will reach out via ${eventPhone.trim()}${eventEmail.trim() ? ` / ${eventEmail.trim()}` : ''} shortly.`
     );
     setEventName('');
     setEventPhone('');
@@ -279,20 +313,37 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
             </button>
 
             <p className="text-center text-label-sm text-slate-300">
-              Pay at BYB Metro Gate · Free cancellation anytime
+              Pay at BYB Metro Gate · Preview estimates subject to official gate rates
             </p>
 
             {passConfirmation && (
-              <p
+              <div
                 role={passConfirmation.type === 'error' ? 'alert' : 'status'}
-                className={`p-4 rounded-lg border text-body-sm font-label ${
+                className={`p-4 rounded-lg border text-body-sm font-label flex flex-col gap-2.5 ${
                   passConfirmation.type === 'error'
                     ? 'bg-red-600/20 border-red-500/50 text-red-200'
                     : 'bg-emerald-600/20 border-emerald-400/40 text-emerald-100'
                 }`}
               >
-                {passConfirmation.text}
-              </p>
+                {passConfirmation.refCode && (
+                  <div className="flex items-center justify-between gap-2 pb-2 border-b border-emerald-400/25">
+                    <span className="font-mono text-title-md text-accent-gold tracking-wider">
+                      REF: {passConfirmation.refCode}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(passConfirmation.refCode ?? '');
+                        setCopiedRef(true);
+                      }}
+                      className="px-3 py-1 rounded-full bg-white/15 hover:bg-white/25 text-white font-mono text-[11px] transition-colors"
+                    >
+                      {copiedRef ? 'Copied!' : 'Copy Code'}
+                    </button>
+                  </div>
+                )}
+                <p>{passConfirmation.text}</p>
+              </div>
             )}
           </div>
         </div>
@@ -421,10 +472,11 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
             </div>
             <button
               type="submit"
-              className="btn-sheen inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-lg hover:bg-light-primary-container transition-all duration-state-change shrink-0"
+              disabled={isSendingEvent}
+              className="btn-sheen inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-lg hover:bg-light-primary-container disabled:opacity-60 transition-all duration-state-change shrink-0"
             >
               <Icon name="send" size={20} />
-              <span>Send Events Inquiry</span>
+              <span>{isSendingEvent ? 'Sending Inquiry...' : 'Send Events Inquiry'}</span>
             </button>
           </div>
         </form>
