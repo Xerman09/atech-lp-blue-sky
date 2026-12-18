@@ -36,6 +36,20 @@ export const HERO_IMAGE = '/images/hero-ferris.jpg';
 
 export const EVENTS_IMAGE = '/images/events-pavilion.jpg';
 
+export const PARK_CONTACT = {
+  name: 'Blue Sky Theme Park & Events Center',
+  tagline: 'Sky is the Limit!',
+  bio: 'Discover a world-class theme park, attraction, and events center located in the heart of Bayambang, Pangasinan.',
+  address: 'BYB Metro, Brgy. Bani, Bayambang, Pangasinan, Philippines',
+  email: 'bybbluesky.marketing@gmail.com',
+  facebookUrl:
+    'https://www.facebook.com/p/Blue-Sky-Theme-Park-and-Events-Center-61581526534101/',
+  facebookHandle: 'Blue Sky Theme Park and Events Center',
+  parkHours: 'Friday – Sunday · 4:00 PM – 11:00 PM',
+  eventsHours: 'Monday – Sunday (Private Reservations)',
+  amenities: 'Dedicated parking, BYB Metro dining, and QUBE Smart Lockers on-site',
+} as const;
+
 export const RIDES: RideItem[] = [
   {
     id: 'skyline-coaster',
@@ -214,6 +228,11 @@ export const FAQS: FaqItem[] = [
   {
     question: 'Do you offer group or school field-trip rates?',
     answer:
-      'Groups of 25 or more qualify for discounted Ride-All-You-Can bundles and reserved Events Center meal areas.',
+      'Groups of 25 or more qualify for discounted Ride-All-You-Can bundles and reserved Events Center meal areas. Email bybbluesky.marketing@gmail.com or message our official Facebook page for group quotes.',
+  },
+  {
+    question: 'Are lockers available for bags and extra belongings?',
+    answer:
+      'Yes! QUBE Smart Lockers are available on-site so you can safely store bags and personal items while enjoying the rides.',
   },
 ];

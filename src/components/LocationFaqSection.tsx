@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { FAQS } from '../data/parkData';
+import { FAQS, PARK_CONTACT } from '../data/parkData';
 import { Icon } from './Icon';
 
 export function LocationFaqSection() {
@@ -33,10 +33,38 @@ export function LocationFaqSection() {
             </div>
             <div className="p-5 rounded-xl bg-white/95 border border-white/30 shadow-xl flex flex-col gap-2">
               <Icon name="local_parking" size={24} className="text-light-primary" />
-              <p className="font-title text-title-md text-light-primary">Parking &amp; Dining</p>
+              <p className="font-title text-title-md text-light-primary">Parking, Dining &amp; Lockers</p>
               <p className="text-body-sm text-light-on-surface-variant">
-                Dedicated township parking and BYB Metro food stalls &amp; restaurants on site.
+                Dedicated township parking, BYB Metro food stalls, and QUBE Smart Lockers on-site.
               </p>
+            </div>
+            <div className="sm:col-span-2 p-5 rounded-xl bg-white/95 border border-white/30 shadow-xl flex flex-col gap-3">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
+                <p className="font-title text-title-md text-light-primary">
+                  Official Contact &amp; Updates
+                </p>
+                <span className="px-2.5 py-0.5 rounded-md bg-light-tertiary-container text-light-on-tertiary-container font-mono text-label-sm">
+                  #{PARK_CONTACT.tagline.replace(/[^A-Za-z]/g, '')}
+                </span>
+              </div>
+              <div className="flex flex-col sm:flex-row flex-wrap gap-2.5">
+                <a
+                  href={`mailto:${PARK_CONTACT.email}`}
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-light-surface-container-high text-light-primary hover:bg-light-primary hover:text-white font-label text-label-sm transition-colors"
+                >
+                  <Icon name="mail" size={16} />
+                  <span className="break-all">{PARK_CONTACT.email}</span>
+                </a>
+                <a
+                  href={PARK_CONTACT.facebookUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#1877F2] text-white hover:brightness-110 font-label text-label-sm transition-all"
+                >
+                  <Icon name="facebook" size={16} />
+                  <span>Message on Facebook ↗</span>
+                </a>
+              </div>
             </div>
             <div className="sm:col-span-2 p-5 rounded-xl bg-white/95 border border-accent-gold/40 shadow-xl flex items-start gap-3.5">
               <Icon name="account_balance" size={24} className="text-accent-gold mt-0.5" />

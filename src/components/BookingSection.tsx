@@ -3,6 +3,7 @@ import {
   BookingTab,
   EVENT_GUEST_RANGES,
   EVENT_TYPES,
+  PARK_CONTACT,
   PASS_OPTIONS,
   PassId,
 } from '../data/parkData';
@@ -398,10 +399,29 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               className="px-3.5 py-2.5 rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
             />
           </div>
-          <div className="md:col-span-2 flex items-center justify-end pt-2">
+          <div className="md:col-span-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-2 border-t border-light-outline-variant/40">
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-body-sm text-light-on-surface-variant">
+              <span>Direct inquiries:</span>
+              <a
+                href={`mailto:${PARK_CONTACT.email}`}
+                className="inline-flex items-center gap-1.5 font-label text-light-primary hover:text-light-secondary transition-colors"
+              >
+                <Icon name="mail" size={15} />
+                <span>{PARK_CONTACT.email}</span>
+              </a>
+              <a
+                href={PARK_CONTACT.facebookUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-label text-[#1877F2] hover:underline"
+              >
+                <Icon name="facebook" size={15} />
+                <span>Official Facebook ↗</span>
+              </a>
+            </div>
             <button
               type="submit"
-              className="btn-sheen inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-lg hover:bg-light-primary-container transition-all duration-state-change"
+              className="btn-sheen inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg shadow-lg hover:bg-light-primary-container transition-all duration-state-change shrink-0"
             >
               <Icon name="send" size={20} />
               <span>Send Events Inquiry</span>

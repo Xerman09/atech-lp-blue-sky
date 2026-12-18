@@ -1,4 +1,6 @@
+import { PARK_CONTACT } from '../data/parkData';
 import { SEASONS, SeasonId } from '../utils/season';
+import { Icon } from './Icon';
 
 interface FooterProps {
   season: SeasonId;
@@ -23,10 +25,12 @@ export function Footer({ season }: FooterProps) {
               </span>
             </div>
           </div>
-          <p className="text-body-sm text-white/70 max-w-sm text-pretty">
-            Pangasinan&apos;s flagship weekend amusement park and 800-seat Events Center inside the
-            67-hectare BYB Metro township in Bayambang.
+          <p className="text-body-sm text-slate-300 max-w-sm text-pretty">
+            {PARK_CONTACT.bio}
           </p>
+          <span className="font-mono text-label-sm uppercase tracking-widest text-accent-gold">
+            {PARK_CONTACT.tagline} · #SkyIsTheLimit
+          </span>
         </div>
 
         <div className="md:col-span-3 flex flex-col gap-3">
@@ -63,17 +67,31 @@ export function Footer({ season }: FooterProps) {
 
         <div className="md:col-span-4 flex flex-col gap-3">
           <h4 className="font-mono text-label-sm uppercase tracking-wider text-accent-gold">
-            Visit BYB Metro
+            Visit &amp; Contact BYB Metro
           </h4>
-          <p className="text-body-sm text-white/75">
-            Bani Barangay Road, BYB Metro Township, Bayambang, Pangasinan
+          <p className="text-body-sm text-slate-200">{PARK_CONTACT.address}</p>
+          <p className="text-body-sm text-accent-sky">Theme Park: {PARK_CONTACT.parkHours}</p>
+          <p className="text-body-sm text-slate-300">
+            Events Center: {PARK_CONTACT.eventsHours}
           </p>
-          <p className="text-body-sm text-accent-sky">
-            Theme Park: Fri–Sun · 4:00 PM – 11:00 PM
-          </p>
-          <p className="text-body-sm text-white/65">
-            Events Center: Open Mon–Sun by reservation
-          </p>
+          <div className="flex flex-col gap-2 pt-1">
+            <a
+              href={`mailto:${PARK_CONTACT.email}`}
+              className="inline-flex items-center gap-2 text-body-sm text-slate-200 hover:text-accent-gold transition-colors w-fit"
+            >
+              <Icon name="mail" size={16} className="text-accent-gold" />
+              <span>{PARK_CONTACT.email}</span>
+            </a>
+            <a
+              href={PARK_CONTACT.facebookUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 text-body-sm text-accent-sky hover:text-white transition-colors w-fit"
+            >
+              <Icon name="facebook" size={16} />
+              <span>Official Facebook Page ↗</span>
+            </a>
+          </div>
         </div>
       </div>
 

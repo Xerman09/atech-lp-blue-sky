@@ -1,5 +1,5 @@
 import { FormEvent, useEffect, useRef, useState } from 'react';
-import { BookingTab, PASS_OPTIONS } from '../data/parkData';
+import { BookingTab, PARK_CONTACT, PASS_OPTIONS } from '../data/parkData';
 import { SEASONS, SeasonId } from '../utils/season';
 import { Icon } from './Icon';
 import { ExperienceRideId } from './RideExperienceModal';
@@ -15,10 +15,11 @@ interface ParkChatbotProps {
 interface ChatAction {
   label: string;
   icon: string;
-  kind: 'ride' | 'booking' | 'scroll';
+  kind: 'ride' | 'booking' | 'scroll' | 'external';
   rideId?: ExperienceRideId;
   bookingTab?: BookingTab;
   targetId?: string;
+  href?: string;
 }
 
 interface ChatMessage {
@@ -29,12 +30,13 @@ interface ChatMessage {
 }
 
 const QUICK_PROMPTS = [
+  'Contact & Facebook',
   'Ticket prices?',
   'Park hours & location',
   'All 10 rides',
   'Snow World info',
   'Book Events Center',
-  'Best rides for kids',
+  'Lockers & parking',
 ];
 
 function buildBotReply(input: string, season: SeasonId): { text: string; actions?: ChatAction[] } {
@@ -170,6 +172,37 @@ function buildBotReply(input: string, season: SeasonId): { text: string; actions
       actions: [
         { label: 'Visit & Hours Info', icon: 'schedule', kind: 'scroll', targetId: 'location' },
         { label: 'Book Passes', icon: 'confirmation_number', kind: 'booking', bookingTab: 'park' },
+      ],
+    };
+  }
+
+  // Contact, email, Facebook, Messenger
+  if (/\b(contact|email|gmail|facebook|fb|messenger|page|social|message|reach|inquire|call|number|hotline)\b/.test(q)) {
+    return {
+      text: `You can reach ${PARK_CONTACT.name} directly via:\n• Email: ${PARK_CONTACT.email}\n• Official Facebook Page: ${PARK_CONTACT.facebookHandle}\n• Address: ${PARK_CONTACT.address}\n\n${PARK_CONTACT.tagline} (#SkyIsTheLimit)`,
+      actions: [
+        {
+          label: 'Message on Facebook ↗',
+          icon: 'facebook',
+          kind: 'external',
+          href: PARK_CONTACT.facebookUrl,
+        },
+        {
+          label: 'Email Marketing',
+          icon: 'mail',
+          kind: 'external',
+          href: `mailto:${PARK_CONTACT.email}`,
+        },
+      ],
+    };
+  }
+
+  // Lockers & amenities
+  if (/\b(locker|lockers|qube|bag|bags|belongings|storage|amenities|food|dining)\b/.test(q)) {
+    return {
+      text: `On-site amenities at BYB Metro include:\n• QUBE Smart Lockers for safe storage of bags & extra belongings\n• Dedicated township parking for cars & buses\n• BYB Metro food stalls & restaurants`,
+      actions: [
+        { label: 'View Location & FAQ', icon: 'location_on', kind: 'scroll', targetId: 'location' },
       ],
     };
   }
@@ -330,6 +363,8 @@ export function ParkChatbot({
     } else if (action.kind === 'scroll' && action.targetId) {
       setOpen(false);
       document.getElementById(action.targetId)?.scrollIntoView({ behavior: 'smooth' });
+    } else if (action.kind === 'external' && action.href) {
+      window.open(action.href, '_blank', 'noopener,noreferrer');
     }
   };
 
