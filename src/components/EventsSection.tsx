@@ -29,12 +29,12 @@ export function EventsSection({ onSelectBookingTab }: EventsSectionProps) {
             <img
               src={EVENTS_IMAGE}
               alt="Blue Sky Events Center grand pavilion set up for a celebration"
-              className="w-full h-[420px] object-cover hover:scale-[1.02] transition-transform duration-700"
+              className="w-full aspect-[16/10] sm:aspect-auto sm:h-[420px] object-cover hover:scale-[1.02] transition-transform duration-700"
             />
           </div>
 
-          {/* Floating Architectural Tag */}
-          <div className="hidden sm:flex items-center gap-3 absolute -bottom-5 left-6 rounded-xl bg-[#00274A]/95 border border-white/15 px-5 py-3.5 shadow-xl">
+          {/* Floating Architectural Tag (stacks inline on mobile, floats on sm+) */}
+          <div className="mt-3 sm:mt-0 flex items-center gap-3 sm:absolute sm:-bottom-5 sm:left-6 rounded-xl bg-[#00274A]/95 border border-white/15 px-4 py-3 sm:px-5 sm:py-3.5 shadow-xl">
             <Icon name="workspace_premium" size={24} className="text-accent-gold" />
             <div>
               <p className="font-title text-title-md text-white leading-tight">
