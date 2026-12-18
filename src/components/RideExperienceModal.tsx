@@ -2847,9 +2847,9 @@ export function RideExperienceModal({
             </div>
 
             {/* Live Simulator Telemetry */}
-            <div className="grid grid-cols-3 gap-2 sm:gap-3 rounded-xl bg-[#031124]/85 border border-white/15 px-3 py-2.5 sm:p-4 text-white pointer-events-auto">
+            <div className="grid grid-cols-3 gap-2 sm:gap-3 rounded-xl bg-[#031124]/90 border border-white/15 px-3 py-2.5 sm:p-4 text-white pointer-events-auto">
               <div className="flex flex-col">
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-white/60">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
                   {hud.label1}
                 </span>
                 <span className="font-mono text-body-sm sm:text-title-lg text-accent-sky tabular-nums">
@@ -2857,7 +2857,7 @@ export function RideExperienceModal({
                 </span>
               </div>
               <div className="flex flex-col border-l border-white/15 pl-2.5 sm:pl-3">
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-white/60">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
                   {hud.label2}
                 </span>
                 <span className="font-mono text-body-sm sm:text-title-lg text-accent-gold tabular-nums">
@@ -2865,7 +2865,7 @@ export function RideExperienceModal({
                 </span>
               </div>
               <div className="flex flex-col border-l border-white/15 pl-2.5 sm:pl-3">
-                <span className="font-mono text-[10px] sm:text-[11px] uppercase tracking-wider text-white/60">
+                <span className="font-mono text-[11px] uppercase tracking-wider text-slate-300">
                   {hud.label3}
                 </span>
                 <span className="font-mono text-body-sm sm:text-title-lg text-white tabular-nums truncate">

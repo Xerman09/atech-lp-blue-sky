@@ -277,7 +277,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               <span>Reserve Weekend Passes</span>
             </button>
 
-            <p className="text-center text-label-sm text-white/55">
+            <p className="text-center text-label-sm text-slate-300">
               Pay at BYB Metro Gate · Free cancellation anytime
             </p>
 

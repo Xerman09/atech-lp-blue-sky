@@ -651,19 +651,19 @@ export function GlobalRollercoasterBackground({
             {/* Live Telemetry Row */}
             <div className="grid grid-cols-3 gap-2 mb-3 text-center rounded-xl bg-white/5 border border-white/10 py-2 px-1.5">
               <div>
-                <span className="font-mono text-[10px] uppercase text-white/55 block">Alt</span>
+                <span className="font-mono text-[11px] uppercase text-slate-300 block">Alt</span>
                 <span className="font-mono text-body-sm text-accent-sky tabular-nums">
                   {telemetry.altitude}m
                 </span>
               </div>
               <div className="border-x border-white/10">
-                <span className="font-mono text-[10px] uppercase text-white/55 block">Speed</span>
+                <span className="font-mono text-[11px] uppercase text-slate-300 block">Speed</span>
                 <span className="font-mono text-body-sm text-accent-gold tabular-nums">
                   {telemetry.speed} km/h
                 </span>
               </div>
               <div>
-                <span className="font-mono text-[10px] uppercase text-white/55 block">Force</span>
+                <span className="font-mono text-[11px] uppercase text-slate-300 block">Force</span>
                 <span className="font-mono text-body-sm text-white tabular-nums">
                   {telemetry.gForce.toFixed(1)}G
                 </span>

@@ -78,7 +78,7 @@ export function Footer({ season }: FooterProps) {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-label-sm text-white/55">
+        <div className="max-w-7xl mx-auto px-6 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-label-sm text-slate-300">
           <p>© {new Date().getFullYear()} Blue Sky Theme Park &amp; Events Center. All rights reserved.</p>
           <p className="font-mono text-accent-gold/90">{seasonConfig.footerGreeting}</p>
         </div>
