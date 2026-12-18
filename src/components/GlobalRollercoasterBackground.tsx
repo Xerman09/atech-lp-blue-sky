@@ -621,7 +621,7 @@ export function GlobalRollercoasterBackground({
       <div
         ref={canvasHostRef}
         aria-hidden="true"
-        className="fixed inset-0 z-0 w-screen h-screen pointer-events-none"
+        className="fixed inset-0 z-0 w-full h-full pointer-events-none"
       />
 
       {/* Persistent Floating 3D Coaster Telemetry & Camera Dock (hidden on mobile phones to keep viewport uncluttered) */}
