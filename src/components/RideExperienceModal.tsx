@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { buildBlueSkyParkWorld, ParkWorldHandles } from '../utils/parkWorld3D';
+import { RideAudioHandle, startRideAmbience } from '../utils/rideAudio';
 import { SeasonId } from '../utils/season';
 import { Icon } from './Icon';
 
@@ -327,6 +328,8 @@ export function RideExperienceModal({
   const [showLookHint, setShowLookHint] = useState(true);
   const [isCameraOffCenter, setIsCameraOffCenter] = useState(false);
   const [shareCopied, setShareCopied] = useState(false);
+  const [soundEnabled, setSoundEnabled] = useState(false);
+  const audioRef = useRef<RideAudioHandle | null>(null);
   const [hud, setHud] = useState({
     label1: 'Altitude',
     val1: '18m',
@@ -374,6 +377,19 @@ export function RideExperienceModal({
   useEffect(() => {
     pausedRef.current = paused;
   }, [paused]);
+
+  // Manage optional synthesized ride ambience (muted by default)
+  useEffect(() => {
+    audioRef.current?.stop();
+    audioRef.current = null;
+    if (rideId && soundEnabled && !paused) {
+      audioRef.current = startRideAmbience(rideId);
+    }
+    return () => {
+      audioRef.current?.stop();
+      audioRef.current = null;
+    };
+  }, [rideId, soundEnabled, paused]);
 
   // Escape key & scroll lock
   useEffect(() => {
@@ -2608,6 +2624,21 @@ export function RideExperienceModal({
               <Icon name="chevron_right" size={16} />
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setSoundEnabled((prev) => !prev)}
+            aria-label={soundEnabled ? 'Mute ride sound effects' : 'Enable ride sound effects'}
+            aria-pressed={soundEnabled}
+            title={soundEnabled ? 'Mute Ride Sound' : 'Enable Ride Sound'}
+            className={`pointer-events-auto w-11 h-11 sm:w-9 sm:h-9 rounded-full border inline-flex items-center justify-center shrink-0 transition-colors ${
+              soundEnabled
+                ? 'bg-accent-sky text-light-primary border-accent-sky'
+                : 'bg-[#031124]/85 border-white/20 text-white/85 hover:text-white'
+            }`}
+          >
+            <Icon name={soundEnabled ? 'volume_up' : 'volume_off'} size={16} />
+          </button>
 
           <button
             type="button"
