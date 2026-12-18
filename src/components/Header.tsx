@@ -11,10 +11,10 @@ interface HeaderProps {
 
 const NAV_LINKS = [
   { href: '#coaster-experience', label: '3D Ride' },
-  { href: '#rides', label: 'Rides & Snow World' },
-  { href: '#events', label: 'Events Center' },
-  { href: '#passes', label: 'Passes & Booking' },
-  { href: '#location', label: 'Visit & Hours' },
+  { href: '#rides', label: 'Rides' },
+  { href: '#events', label: 'Events' },
+  { href: '#passes', label: 'Passes' },
+  { href: '#location', label: 'Visit' },
 ];
 
 export function Header({
@@ -61,18 +61,18 @@ export function Header({
             <span className="font-headline text-title-md sm:text-title-lg text-white leading-none tracking-wide truncate">
               Blue Sky
             </span>
-            <span className="hidden sm:block font-label text-label-sm text-accent-sky">
+            <span className="hidden sm:block font-label text-label-sm text-accent-sky whitespace-nowrap">
               Theme Park &amp; Events Center
             </span>
           </div>
         </a>
 
-        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-8">
+        <nav aria-label="Primary navigation" className="hidden lg:flex items-center gap-5 xl:gap-7">
           {NAV_LINKS.map((link) => (
             <a
               key={link.href}
               href={link.href}
-              className="font-label text-label-lg text-white/85 hover:text-accent-gold transition-colors duration-state-change"
+              className="font-label text-label-lg text-white/85 hover:text-accent-gold whitespace-nowrap transition-colors duration-state-change"
             >
               {link.label}
             </a>
