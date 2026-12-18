@@ -66,7 +66,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
   };
 
   return (
-    <section id="passes" className="max-w-6xl mx-auto px-6 py-24 w-full flex flex-col gap-10">
+    <section id="passes" className="max-w-6xl mx-auto px-6 py-24 w-full flex flex-col gap-10 scroll-mt-20 sm:scroll-mt-24">
       <div className="text-center flex flex-col items-center gap-3 p-6 sm:p-8 rounded-2xl bg-[#031124]/85 border border-white/15 shadow-2xl">
         <span className="font-mono text-label-sm uppercase tracking-widest text-accent-gold">
           Instant Pass Estimator &amp; Concierge

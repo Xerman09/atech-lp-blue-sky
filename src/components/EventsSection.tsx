@@ -16,7 +16,7 @@ export function EventsSection({ onSelectBookingTab }: EventsSectionProps) {
   return (
     <section
       id="events"
-      className="relative bg-[#031124]/80 text-white overflow-hidden border-y border-white/10"
+      className="relative bg-[#031124]/80 text-white overflow-hidden border-y border-white/10 scroll-mt-20 sm:scroll-mt-24"
     >
       <div
         aria-hidden="true"

@@ -46,7 +46,7 @@ export function CoasterScenicWindow({ progress }: CoasterScenicWindowProps) {
     <section
       id="coaster-experience"
       aria-label="3D Star Trails Scenic View"
-      className="relative min-h-[78vh] flex items-end py-16 px-6 pointer-events-none"
+      className="relative min-h-[78vh] flex items-end py-16 px-6 pointer-events-none scroll-mt-20 sm:scroll-mt-24"
     >
       <div className="max-w-7xl mx-auto w-full">
         <div className="pointer-events-auto max-w-lg rounded-2xl bg-[#031124]/65 backdrop-blur-xl border border-white/15 p-6 text-white shadow-2xl">

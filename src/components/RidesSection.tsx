@@ -33,7 +33,7 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
       : RIDES.filter((ride) => ride.category === selectedCategory);
 
   return (
-    <section id="rides" className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-24 w-full flex flex-col gap-6 sm:gap-12">
+    <section id="rides" className="max-w-7xl mx-auto px-4 sm:px-6 py-14 sm:py-24 w-full flex flex-col gap-6 sm:gap-12 scroll-mt-20 sm:scroll-mt-24">
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 p-5 sm:p-8 rounded-2xl bg-[#031124]/85 border border-white/15 shadow-2xl">
         <div className="flex flex-col gap-3 max-w-2xl">
           <span className="font-mono text-label-sm uppercase tracking-widest text-accent-gold">

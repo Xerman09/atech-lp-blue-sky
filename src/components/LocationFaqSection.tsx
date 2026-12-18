@@ -8,7 +8,7 @@ export function LocationFaqSection() {
   return (
     <section
       id="location"
-      className="bg-[#031124]/85 border-t border-white/10"
+      className="bg-[#031124]/85 border-t border-white/10 scroll-mt-20 sm:scroll-mt-24"
     >
       <div className="max-w-7xl mx-auto px-6 py-20 grid grid-cols-1 lg:grid-cols-2 gap-12">
         <div className="flex flex-col gap-5">
