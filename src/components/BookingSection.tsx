@@ -167,12 +167,12 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
                 <span className="font-mono text-title-lg text-light-secondary tabular-nums">
                   ₱{option.price}
                 </span>
-                <div className="flex items-center gap-3 bg-light-surface-container-low px-2.5 py-1.5 rounded-full border border-light-outline-variant">
+                <div className="flex items-center gap-2 sm:gap-3 bg-light-surface-container-low p-1 sm:px-2.5 sm:py-1.5 rounded-full border border-light-outline-variant">
                   <button
                     type="button"
                     onClick={() => updateQty(option.id, -1)}
                     aria-label={`Decrease ${option.name} quantity`}
-                    className="w-8 h-8 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-primary hover:bg-light-primary hover:text-white transition-colors duration-state-change"
+                    className="w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-primary hover:bg-light-primary hover:text-white inline-flex items-center justify-center transition-colors duration-state-change"
                   >
                     -
                   </button>
@@ -183,7 +183,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
                     type="button"
                     onClick={() => updateQty(option.id, 1)}
                     aria-label={`Increase ${option.name} quantity`}
-                    className="w-8 h-8 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-primary hover:bg-light-primary hover:text-white transition-colors duration-state-change"
+                    className="w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-light-surface-container-lowest border border-light-outline-variant font-label text-label-lg text-light-primary hover:bg-light-primary hover:text-white inline-flex items-center justify-center transition-colors duration-state-change"
                   >
                     +
                   </button>

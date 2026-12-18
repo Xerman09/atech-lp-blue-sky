@@ -122,7 +122,7 @@ export function Header({
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
             aria-expanded={mobileOpen}
-            className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/10 border border-white/15 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
+            className="lg:hidden w-11 h-11 sm:w-10 sm:h-10 rounded-full bg-white/10 border border-white/15 text-white flex items-center justify-center hover:bg-white/20 transition-colors"
           >
             <Icon name={mobileOpen ? 'close' : 'menu'} size={18} />
           </button>

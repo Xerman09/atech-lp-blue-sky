@@ -362,7 +362,7 @@ export function ParkChatbot({
               type="button"
               onClick={() => setOpen(false)}
               aria-label="Close chatbot"
-              className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center shrink-0 transition-colors"
+              className="w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-white/10 hover:bg-white/20 text-white inline-flex items-center justify-center shrink-0 transition-colors"
             >
               <Icon name="close" size={16} />
             </button>
@@ -422,7 +422,7 @@ export function ParkChatbot({
                 key={prompt}
                 type="button"
                 onClick={() => sendMessage(prompt)}
-                className="px-3 py-1 rounded-full bg-white/10 border border-white/15 text-white/85 hover:bg-accent-gold hover:text-light-primary hover:border-accent-gold font-label text-[12px] whitespace-nowrap shrink-0 transition-colors"
+                className="px-3.5 py-2 sm:py-1.5 rounded-full bg-white/10 border border-white/15 text-white/85 hover:bg-accent-gold hover:text-light-primary hover:border-accent-gold font-label text-[12px] whitespace-nowrap shrink-0 transition-colors"
               >
                 {prompt}
               </button>
@@ -448,7 +448,7 @@ export function ParkChatbot({
               type="submit"
               disabled={!input.trim()}
               aria-label="Send message"
-              className="w-9 h-9 rounded-full bg-accent-gold text-light-primary disabled:opacity-40 inline-flex items-center justify-center shrink-0 hover:brightness-105 transition-all"
+              className="w-11 h-11 sm:w-9 sm:h-9 rounded-full bg-accent-gold text-light-primary disabled:opacity-40 inline-flex items-center justify-center shrink-0 hover:brightness-105 transition-all"
             >
               <Icon name="send" size={16} />
             </button>

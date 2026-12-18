@@ -2557,7 +2557,7 @@ export function RideExperienceModal({
                 onSelectRide(prev.id);
               }}
               aria-label="Previous ride"
-              className="w-7 h-7 rounded-full text-white/75 hover:text-white hover:bg-white/10 inline-flex items-center justify-center shrink-0 transition-colors"
+              className="w-10 h-10 sm:w-8 sm:h-8 rounded-full text-white/75 hover:text-white hover:bg-white/10 inline-flex items-center justify-center shrink-0 transition-colors"
             >
               <Icon name="chevron_left" size={16} />
             </button>
@@ -2602,7 +2602,7 @@ export function RideExperienceModal({
                 onSelectRide(next.id);
               }}
               aria-label="Next ride"
-              className="w-7 h-7 rounded-full text-white/75 hover:text-white hover:bg-white/10 inline-flex items-center justify-center shrink-0 transition-colors"
+              className="w-10 h-10 sm:w-8 sm:h-8 rounded-full text-white/75 hover:text-white hover:bg-white/10 inline-flex items-center justify-center shrink-0 transition-colors"
             >
               <Icon name="chevron_right" size={16} />
             </button>
@@ -2613,7 +2613,7 @@ export function RideExperienceModal({
             onClick={() => setRideSheetOpen((prev) => !prev)}
             aria-label="All 10 rides"
             title="All 10 Rides"
-            className={`pointer-events-auto w-9 h-9 rounded-full border inline-flex items-center justify-center shrink-0 transition-colors ${
+            className={`pointer-events-auto w-11 h-11 sm:w-9 sm:h-9 rounded-full border inline-flex items-center justify-center shrink-0 transition-colors ${
               rideSheetOpen
                 ? 'bg-accent-gold text-light-primary border-accent-gold'
                 : 'bg-[#031124]/85 border-white/20 text-white/85 hover:text-white'
@@ -2627,7 +2627,7 @@ export function RideExperienceModal({
             onClick={() => setHudHidden((prev) => !prev)}
             aria-label={hudHidden ? 'Show ride controls' : 'Hide ride controls'}
             title={hudHidden ? 'Show Controls' : 'Hide Controls'}
-            className="pointer-events-auto w-9 h-9 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-full bg-[#031124]/85 border border-white/20 text-white/85 hover:text-white inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+            className="pointer-events-auto w-11 h-11 sm:w-auto sm:h-auto sm:px-3 sm:py-2 rounded-full bg-[#031124]/85 border border-white/20 text-white/85 hover:text-white inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
           >
             <Icon name={hudHidden ? 'visibility' : 'visibility_off'} size={16} />
             <span className="hidden md:inline font-label text-label-sm">
@@ -2639,7 +2639,7 @@ export function RideExperienceModal({
             type="button"
             onClick={onClose}
             aria-label="Exit 3D Ride Simulator"
-            className="pointer-events-auto w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full bg-[#031124]/85 border border-white/20 text-white font-label text-label-sm hover:bg-light-secondary hover:border-light-secondary inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+            className="pointer-events-auto w-11 h-11 sm:w-auto sm:h-auto sm:px-4 sm:py-2 rounded-full bg-[#031124]/85 border border-white/20 text-white font-label text-label-sm hover:bg-light-secondary hover:border-light-secondary inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
           >
             <Icon name="close" size={16} />
             <span className="hidden sm:inline">Exit Ride</span>
