@@ -201,6 +201,68 @@ export const PASS_OPTIONS: PassOption[] = [
   },
 ];
 
+export interface UpcomingHappening {
+  id: string;
+  tag: string;
+  title: string;
+  schedule: string;
+  description: string;
+}
+
+export interface VisitorHighlight {
+  quote: string;
+  guest: string;
+  group: string;
+}
+
+export const UPCOMING_HAPPENINGS: UpcomingHappening[] = [
+  {
+    id: 'cosplay-meet',
+    tag: 'Live Show',
+    title: 'Cosplay Character Meet & Greet',
+    schedule: 'Featured Weekend · 5:00 PM',
+    description:
+      'Interactive character performances and family photo ops across the illuminated BYB Metro promenade.',
+  },
+  {
+    id: 'push-bike',
+    tag: 'Community Event',
+    title: 'Pangasinan Push Bike Series',
+    schedule: 'Sundays · Registration 3:00 PM',
+    description:
+      'Young riders from across Pangasinan race and celebrate right inside the Blue Sky grounds.',
+  },
+  {
+    id: 'twilight-glow',
+    tag: 'Every Weekend',
+    title: 'Twilight Lights & Snow World Glow',
+    schedule: 'Fri – Sun · 4:00 PM – 11:00 PM',
+    description:
+      'Catch golden hour atop Sola (50m Ferris Wheel), chill inside -5°C Snow World, and enjoy BYB Metro dining.',
+  },
+];
+
+export const VISITOR_HIGHLIGHTS: VisitorHighlight[] = [
+  {
+    quote:
+      'No need to drive all the way to Manila for a real theme park night—Sola and Snow World were unforgettable for our kids!',
+    guest: 'Reyes Family',
+    group: 'Weekend Visitors · San Carlos City',
+  },
+  {
+    quote:
+      'We booked the 800-seat Events Center for our school recognition night—great air-conditioning, sound, and easy parking.',
+    guest: 'Prof. M. Bautista',
+    group: 'Events Organizer · Bayambang',
+  },
+  {
+    quote:
+      'Having QUBE Smart Lockers on-site made it super convenient to ride Star Trails and Spin Racer hands-free with our barkada.',
+    guest: 'J. Mendoza',
+    group: 'Thrill Seeker · Dagupan',
+  },
+];
+
 export const EVENT_TYPES = [
   'Wedding Reception / Debut',
   'School Graduation / Sports Night',

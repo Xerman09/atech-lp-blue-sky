@@ -13,6 +13,7 @@ import { ParkChatbot } from './components/ParkChatbot';
 import type { ExperienceRideId } from './components/RideExperienceModal';
 import { RidesSection } from './components/RidesSection';
 import { SeasonalEffects } from './components/SeasonalEffects';
+import { WhatsOnSection } from './components/WhatsOnSection';
 import { BookingTab } from './data/parkData';
 import { detectCurrentSeason, SeasonId } from './utils/season';
 
@@ -133,6 +134,7 @@ export default function App() {
           {animationsEnabled && <CoasterScenicWindow progress={coasterProgress} />}
           <HighlightsStrip onTryRide={setActiveRide} />
           <RidesSection onTryRide={setActiveRide} />
+          <WhatsOnSection />
           <EventsSection onSelectBookingTab={setBookingTab} />
           <BookingSection
             season={season}
