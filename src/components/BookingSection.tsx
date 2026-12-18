@@ -31,8 +31,10 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
 
   const [eventType, setEventType] = useState(EVENT_TYPES[0]);
   const [eventGuests, setEventGuests] = useState(EVENT_GUEST_RANGES[0]);
+  const [eventDate, setEventDate] = useState('');
   const [eventName, setEventName] = useState('');
-  const [eventContact, setEventContact] = useState('');
+  const [eventPhone, setEventPhone] = useState('');
+  const [eventEmail, setEventEmail] = useState('');
   const [eventConfirmation, setEventConfirmation] = useState<string | null>(null);
 
   const totalAmount = PASS_OPTIONS.reduce(
@@ -65,11 +67,14 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
 
   const submitEventInquiry = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    const dateLabel = eventDate ? ` on ${eventDate}` : '';
     setEventConfirmation(
-      `Thank you, ${eventName.trim()}! Our Blue Sky Events Center concierge received your inquiry for a ${eventType} (${eventGuests}) and will reach out via ${eventContact.trim()} shortly.`
+      `Thank you, ${eventName.trim()}! Our Blue Sky Events Center concierge received your inquiry for a ${eventType} (${eventGuests}${dateLabel}) and will reach out via ${eventPhone.trim()}${eventEmail.trim() ? ` / ${eventEmail.trim()}` : ''} shortly.`
     );
     setEventName('');
-    setEventContact('');
+    setEventPhone('');
+    setEventEmail('');
+    setEventDate('');
   };
 
   return (
@@ -300,8 +305,8 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
         hidden={activeTab !== 'events'}
         className="rounded-xl bg-white/95 border border-white/30 p-8 shadow-2xl"
       >
-        <form onSubmit={submitEventInquiry} className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="flex flex-col gap-2">
+        <form onSubmit={submitEventInquiry} className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
+          <div className="flex flex-col gap-1.5">
             <label htmlFor="event-type" className="font-label text-label-lg text-light-primary">
               Event Type
             </label>
@@ -309,7 +314,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               id="event-type"
               value={eventType}
               onChange={(e) => setEventType(e.target.value)}
-              className="rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
+              className="px-3.5 py-2.5 rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
             >
               {EVENT_TYPES.map((type) => (
                 <option key={type} value={type}>
@@ -318,7 +323,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               ))}
             </select>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
             <label htmlFor="event-guests" className="font-label text-label-lg text-light-primary">
               Estimated Guests
             </label>
@@ -326,7 +331,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               id="event-guests"
               value={eventGuests}
               onChange={(e) => setEventGuests(e.target.value)}
-              className="rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
+              className="px-3.5 py-2.5 rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
             >
               {EVENT_GUEST_RANGES.map((range) => (
                 <option key={range} value={range}>
@@ -335,7 +340,20 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               ))}
             </select>
           </div>
-          <div className="flex flex-col gap-2">
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="event-date" className="font-label text-label-lg text-light-primary">
+              Preferred Event Date
+            </label>
+            <input
+              id="event-date"
+              type="date"
+              required
+              value={eventDate}
+              onChange={(e) => setEventDate(e.target.value)}
+              className="px-3.5 py-2.5 rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
             <label htmlFor="event-name" className="font-label text-label-lg text-light-primary">
               Contact Name
             </label>
@@ -343,24 +361,41 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               id="event-name"
               type="text"
               required
+              autoComplete="name"
               value={eventName}
               onChange={(e) => setEventName(e.target.value)}
               placeholder="e.g. Marco Villanueva"
-              className="rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
+              className="px-3.5 py-2.5 rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
             />
           </div>
-          <div className="flex flex-col gap-2">
-            <label htmlFor="event-contact" className="font-label text-label-lg text-light-primary">
-              Mobile Number or Email
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="event-phone" className="font-label text-label-lg text-light-primary">
+              Mobile Number
             </label>
             <input
-              id="event-contact"
-              type="text"
+              id="event-phone"
+              type="tel"
+              inputMode="tel"
+              autoComplete="tel"
               required
-              value={eventContact}
-              onChange={(e) => setEventContact(e.target.value)}
-              placeholder="e.g. 0917 555 0192"
-              className="rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
+              value={eventPhone}
+              onChange={(e) => setEventPhone(e.target.value)}
+              placeholder="+63 9XX XXX XXXX"
+              className="px-3.5 py-2.5 rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
+            />
+          </div>
+          <div className="flex flex-col gap-1.5">
+            <label htmlFor="event-email" className="font-label text-label-lg text-light-primary">
+              Email Address <span className="text-body-sm font-normal text-light-on-surface-variant">(Optional)</span>
+            </label>
+            <input
+              id="event-email"
+              type="email"
+              autoComplete="email"
+              value={eventEmail}
+              onChange={(e) => setEventEmail(e.target.value)}
+              placeholder="you@example.com"
+              className="px-3.5 py-2.5 rounded-lg border-light-outline-variant bg-light-surface-container-low text-light-on-surface font-body text-body-md focus:border-light-primary focus:ring-light-primary"
             />
           </div>
           <div className="md:col-span-2 flex items-center justify-end pt-2">
