@@ -24,7 +24,10 @@ const INITIAL_QUANTITIES: Record<PassId, number> = {
 export function BookingSection({ season, activeTab, onTabChange }: BookingSectionProps) {
   const seasonConfig = SEASONS[season];
   const [quantities, setQuantities] = useState<Record<PassId, number>>(INITIAL_QUANTITIES);
-  const [passConfirmation, setPassConfirmation] = useState<string | null>(null);
+  const [passConfirmation, setPassConfirmation] = useState<{
+    type: 'success' | 'error';
+    text: string;
+  } | null>(null);
 
   const [eventType, setEventType] = useState(EVENT_TYPES[0]);
   const [eventGuests, setEventGuests] = useState(EVENT_GUEST_RANGES[0]);
@@ -48,12 +51,16 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
 
   const confirmPassBooking = () => {
     if (totalPasses === 0) {
-      setPassConfirmation('Please select at least one pass to reserve.');
+      setPassConfirmation({
+        type: 'error',
+        text: 'Please select at least one pass to reserve.',
+      });
       return;
     }
-    setPassConfirmation(
-      `Reservation hold created for ${totalPasses} pass${totalPasses > 1 ? 'es' : ''} (Estimated total: ₱${totalAmount.toLocaleString('en-PH')}). Present this estimate at the BYB Metro ticket booth Fri–Sun, 4:00 PM – 11:00 PM.`
-    );
+    setPassConfirmation({
+      type: 'success',
+      text: `Reservation hold created for ${totalPasses} pass${totalPasses > 1 ? 'es' : ''} (Estimated total: ₱${totalAmount.toLocaleString('en-PH')}). Present this estimate at the BYB Metro ticket booth Fri–Sun, 4:00 PM – 11:00 PM.`,
+    });
   };
 
   const submitEventInquiry = (e: FormEvent<HTMLFormElement>) => {
@@ -271,10 +278,14 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
 
             {passConfirmation && (
               <p
-                role="status"
-                className="p-4 rounded-lg bg-accent-gold/15 border border-accent-gold/30 text-[#FFDCC1] text-body-sm font-label"
+                role={passConfirmation.type === 'error' ? 'alert' : 'status'}
+                className={`p-4 rounded-lg border text-body-sm font-label ${
+                  passConfirmation.type === 'error'
+                    ? 'bg-red-600/20 border-red-500/50 text-red-200'
+                    : 'bg-emerald-600/20 border-emerald-400/40 text-emerald-100'
+                }`}
               >
-                {passConfirmation}
+                {passConfirmation.text}
               </p>
             )}
           </div>
