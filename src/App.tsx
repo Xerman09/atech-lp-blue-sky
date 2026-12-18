@@ -104,8 +104,6 @@ export default function App() {
           <LocationFaqSection />
         </main>
         <Footer season={season} />
-        {/* Mobile safe spacer for sticky bottom quick-action bar */}
-        <div className="h-16 sm:hidden" aria-hidden="true" />
       </div>
 
       {/* Mobile-Only Sticky Thumb-Friendly Quick-Action Bar (slides in after scrolling past Hero so buttons never duplicate) */}
