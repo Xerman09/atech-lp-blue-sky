@@ -91,11 +91,11 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
           request directly to our BYB Metro team.
         </p>
 
-        <div className="pt-2">
+        <div className="pt-2 w-full sm:w-auto">
           <div
             role="tablist"
             aria-label="Booking mode"
-            className="inline-flex items-center gap-2 p-1.5 rounded-full bg-white/10 border border-white/15 backdrop-blur-md"
+            className="w-full sm:w-auto grid grid-cols-2 sm:inline-flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-full bg-white/10 border border-white/15"
           >
             <button
               type="button"
@@ -104,7 +104,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               aria-selected={activeTab === 'park'}
               aria-controls="panel-park"
               onClick={() => onTabChange('park')}
-              className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-label text-label-lg transition-all duration-state-change ${
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-6 py-2.5 rounded-full font-label text-label-sm sm:text-label-lg whitespace-nowrap transition-all duration-state-change ${
                 activeTab === 'park'
                   ? 'bg-accent-gold text-light-primary shadow-sm'
                   : 'text-white/80 hover:text-white'
@@ -120,7 +120,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
               aria-selected={activeTab === 'events'}
               aria-controls="panel-events"
               onClick={() => onTabChange('events')}
-              className={`inline-flex items-center gap-2 px-6 py-2.5 rounded-full font-label text-label-lg transition-all duration-state-change ${
+              className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-3.5 sm:px-6 py-2.5 rounded-full font-label text-label-sm sm:text-label-lg whitespace-nowrap transition-all duration-state-change ${
                 activeTab === 'events'
                   ? 'bg-accent-gold text-light-primary shadow-sm'
                   : 'text-white/80 hover:text-white'
