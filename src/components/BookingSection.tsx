@@ -151,7 +151,7 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
                 <div className="flex flex-wrap items-center gap-2.5">
                   <h3 className="font-title text-title-lg text-light-primary">{option.name}</h3>
                   {option.featured && (
-                    <span className="px-2.5 py-0.5 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm">
+                    <span className="px-2.5 py-0.5 rounded-md bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm">
                       Most Popular
                     </span>
                   )}

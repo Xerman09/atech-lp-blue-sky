@@ -35,7 +35,7 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
       <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 my-auto py-6 sm:py-12 flex flex-col items-center text-center gap-5 sm:gap-7">
         <span
           role="status"
-          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-white font-label text-[11px] sm:text-label-sm shadow-lg"
+          className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-md bg-white/10 border border-white/20 text-white font-label text-[11px] sm:text-label-sm shadow-lg"
         >
           <span
             className={`w-2 h-2 rounded-full animate-pulse shrink-0 ${
@@ -51,7 +51,7 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
         </span>
 
         {isChristmas && (
-          <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-light-secondary/20 border border-accent-gold/35 text-[#FFDCC1] font-label text-label-sm">
+          <div className="hidden sm:inline-flex items-center gap-2 px-3.5 py-1 rounded-md bg-light-secondary/20 border border-accent-gold/35 text-[#FFDCC1] font-label text-label-sm">
             <Icon name="ac_unit" size={14} className="text-accent-gold" />
             <span>{seasonConfig.heroSeasonalHint}</span>
           </div>

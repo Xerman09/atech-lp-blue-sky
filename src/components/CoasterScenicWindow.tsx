@@ -54,7 +54,7 @@ export function CoasterScenicWindow({ progress }: CoasterScenicWindowProps) {
             <span className="font-mono text-label-sm tracking-widest text-accent-gold uppercase">
               {chapter.eyebrow}
             </span>
-            <span className="px-2.5 py-0.5 rounded-full bg-white/10 text-accent-sky font-mono text-label-sm">
+            <span className="px-2.5 py-0.5 rounded-md bg-white/10 text-accent-sky font-mono text-label-sm">
               {chapter.metric}
             </span>
           </div>

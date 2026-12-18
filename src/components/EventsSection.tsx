@@ -49,7 +49,7 @@ export function EventsSection({ onSelectBookingTab }: EventsSectionProps) {
 
         <div className="lg:col-span-5 flex flex-col gap-6">
           <div className="flex flex-col gap-3">
-            <span className="px-3.5 py-1 rounded-full bg-accent-gold/15 border border-accent-gold/30 text-accent-gold font-mono text-label-sm uppercase tracking-wider w-fit">
+            <span className="px-3.5 py-1 rounded-md bg-accent-gold/15 border border-accent-gold/30 text-accent-gold font-mono text-label-sm uppercase tracking-wider w-fit">
               Blue Sky Events Center
             </span>
             <h2 className="font-headline text-headline-lg-mobile sm:text-headline-lg text-white text-balance">
