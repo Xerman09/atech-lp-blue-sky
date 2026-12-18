@@ -7,7 +7,7 @@ interface FooterProps {
 export function Footer({ season }: FooterProps) {
   const seasonConfig = SEASONS[season];
   return (
-    <footer className="bg-[#031124]/85 backdrop-blur-xl text-light-on-primary border-t border-white/10 pb-20 sm:pb-0">
+    <footer className="bg-[#031124]/95 text-light-on-primary border-t border-white/10 pb-20 sm:pb-0">
       <div className="max-w-7xl mx-auto px-6 py-14 grid grid-cols-1 md:grid-cols-12 gap-10">
         <div className="md:col-span-5 flex flex-col gap-4">
           <div className="flex items-center gap-3">

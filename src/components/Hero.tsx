@@ -110,7 +110,7 @@ export function Hero({ season, onSelectBookingTab, onTryRide }: HeroProps) {
           ].map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl bg-white/5 backdrop-blur-md border border-white/10 px-4 py-3.5 text-center flex flex-col justify-center"
+              className="rounded-xl bg-[#031124]/80 sm:bg-white/5 sm:backdrop-blur-md border border-white/15 px-4 py-3.5 text-center flex flex-col justify-center"
             >
               <span className="font-mono text-title-lg sm:text-headline-md text-accent-gold tabular-nums block">
                 {stat.value}

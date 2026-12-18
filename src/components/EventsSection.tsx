@@ -66,7 +66,7 @@ export function EventsSection({ onSelectBookingTab }: EventsSectionProps) {
             {VENUE_SPECS.map((spec) => (
               <div
                 key={spec.label}
-                className="p-4 rounded-xl bg-white/5 backdrop-blur-md border border-white/10"
+                className="p-4 rounded-xl bg-[#031124]/85 sm:bg-white/5 sm:backdrop-blur-md border border-white/15"
               >
                 <span className="font-mono text-title-lg text-accent-gold tabular-nums block">
                   {spec.value}

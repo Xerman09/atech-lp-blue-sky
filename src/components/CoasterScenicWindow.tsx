@@ -49,7 +49,7 @@ export function CoasterScenicWindow({ progress }: CoasterScenicWindowProps) {
       className="relative min-h-[78vh] flex items-end py-16 px-6 pointer-events-none scroll-mt-20 sm:scroll-mt-24"
     >
       <div className="max-w-7xl mx-auto w-full">
-        <div className="pointer-events-auto max-w-lg rounded-2xl bg-[#031124]/65 backdrop-blur-xl border border-white/15 p-6 text-white shadow-2xl">
+        <div className="pointer-events-auto max-w-lg rounded-2xl bg-[#031124]/90 sm:bg-[#031124]/70 sm:backdrop-blur-md border border-white/15 p-6 text-white shadow-2xl">
           <div className="flex items-center justify-between gap-4 mb-2">
             <span className="font-mono text-label-sm tracking-widest text-accent-gold uppercase">
               {chapter.eyebrow}
