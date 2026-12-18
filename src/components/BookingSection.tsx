@@ -1,4 +1,4 @@
-import { FormEvent, useState } from 'react';
+import { FormEvent, useEffect, useState } from 'react';
 import {
   BookingTab,
   EVENT_GUEST_RANGES,
@@ -14,6 +14,7 @@ interface BookingSectionProps {
   season: SeasonId;
   activeTab: BookingTab;
   onTabChange: (tab: BookingTab) => void;
+  selectedEventGuestRange?: string | null;
 }
 
 const INITIAL_QUANTITIES: Record<PassId, number> = {
@@ -22,7 +23,12 @@ const INITIAL_QUANTITIES: Record<PassId, number> = {
   snow: 3,
 };
 
-export function BookingSection({ season, activeTab, onTabChange }: BookingSectionProps) {
+export function BookingSection({
+  season,
+  activeTab,
+  onTabChange,
+  selectedEventGuestRange,
+}: BookingSectionProps) {
   const seasonConfig = SEASONS[season];
   const [quantities, setQuantities] = useState<Record<PassId, number>>(INITIAL_QUANTITIES);
   const [passConfirmation, setPassConfirmation] = useState<{
@@ -34,6 +40,12 @@ export function BookingSection({ season, activeTab, onTabChange }: BookingSectio
 
   const [eventType, setEventType] = useState(EVENT_TYPES[0]);
   const [eventGuests, setEventGuests] = useState(EVENT_GUEST_RANGES[0]);
+
+  useEffect(() => {
+    if (selectedEventGuestRange && EVENT_GUEST_RANGES.includes(selectedEventGuestRange)) {
+      setEventGuests(selectedEventGuestRange);
+    }
+  }, [selectedEventGuestRange]);
   const [eventDate, setEventDate] = useState('');
   const [eventName, setEventName] = useState('');
   const [eventPhone, setEventPhone] = useState('');

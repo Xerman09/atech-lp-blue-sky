@@ -1,8 +1,9 @@
-import { BookingTab, EVENTS_IMAGE } from '../data/parkData';
+import { BookingTab, EVENT_GUEST_RANGES, EVENTS_IMAGE } from '../data/parkData';
 import { Icon } from './Icon';
 
 interface EventsSectionProps {
   onSelectBookingTab: (tab: BookingTab) => void;
+  onSelectEventPackage: (guestRange: string) => void;
 }
 
 const VENUE_SPECS = [
@@ -12,7 +13,29 @@ const VENUE_SPECS = [
   { value: 'VIP', label: 'Theme-park bundle access' },
 ];
 
-export function EventsSection({ onSelectBookingTab }: EventsSectionProps) {
+const EVENT_PACKAGES = [
+  {
+    name: 'Intimate Celebration',
+    guestRange: EVENT_GUEST_RANGES[0],
+    idealFor: 'Debuts, Birthdays & Family Reunions',
+    perks: ['Air-conditioned pavilion zone', 'Standard stage & sound setup', 'Dedicated BYB Metro parking'],
+  },
+  {
+    name: 'Grand Banquet',
+    guestRange: EVENT_GUEST_RANGES[1],
+    idealFor: 'Weddings, Graduations & Corporate Summits',
+    perks: ['Expanded banquet floor layout', 'Full concert lighting & LED audio', 'Optional theme-park ride bundles'],
+    featured: true,
+  },
+  {
+    name: 'Full Pavilion & Concert',
+    guestRange: EVENT_GUEST_RANGES[2],
+    idealFor: 'Concerts, Civic Festivals & Major Galas',
+    perks: ['Exclusive 800-seat full pavilion', 'Pro concert stage & backstage access', 'VIP park gate coordination'],
+  },
+];
+
+export function EventsSection({ onSelectBookingTab, onSelectEventPackage }: EventsSectionProps) {
   return (
     <section
       id="events"
@@ -88,6 +111,55 @@ export function EventsSection({ onSelectBookingTab }: EventsSectionProps) {
               <span>Request Venue Quote</span>
             </a>
           </div>
+        </div>
+      </div>
+
+      {/* 3 Structured Events Center Package Tiers */}
+      <div className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-20">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-stretch">
+          {EVENT_PACKAGES.map((pkg) => (
+            <article
+              key={pkg.name}
+              className={`h-full p-6 rounded-xl border flex flex-col gap-4 shadow-xl ${
+                pkg.featured
+                  ? 'bg-[#0A3D6B]/80 border-accent-gold/60 ring-1 ring-accent-gold/35'
+                  : 'bg-[#031124]/90 border-white/15'
+              }`}
+            >
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <h3 className="font-title text-title-lg text-white leading-snug">{pkg.name}</h3>
+                  <p className="font-mono text-label-sm text-accent-gold mt-0.5">{pkg.guestRange}</p>
+                </div>
+                {pkg.featured && (
+                  <span className="px-2.5 py-0.5 rounded-md bg-accent-gold text-light-primary font-label text-[11px] shrink-0">
+                    Popular
+                  </span>
+                )}
+              </div>
+              <p className="text-body-sm text-accent-sky">{pkg.idealFor}</p>
+              <ul className="flex flex-col gap-2 text-body-sm text-slate-200">
+                {pkg.perks.map((perk) => (
+                  <li key={perk} className="inline-flex items-start gap-2">
+                    <Icon name="check_circle" size={16} className="text-accent-gold mt-0.5 shrink-0" />
+                    <span>{perk}</span>
+                  </li>
+                ))}
+              </ul>
+              <a
+                href="#passes"
+                onClick={() => onSelectEventPackage(pkg.guestRange)}
+                className={`mt-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full font-label text-label-sm transition-all ${
+                  pkg.featured
+                    ? 'bg-accent-gold text-light-primary hover:brightness-105'
+                    : 'bg-white/10 border border-white/20 text-white hover:bg-white/20'
+                }`}
+              >
+                <Icon name="event_available" size={16} />
+                <span>Select Package</span>
+              </a>
+            </article>
+          ))}
         </div>
       </div>
     </section>

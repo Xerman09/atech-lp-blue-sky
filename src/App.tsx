@@ -61,6 +61,7 @@ function getInitialAnimationsPref(): boolean {
 
 export default function App() {
   const [bookingTab, setBookingTab] = useState<BookingTab>('park');
+  const [selectedEventGuestRange, setSelectedEventGuestRange] = useState<string | null>(null);
   const [season, setSeason] = useState<SeasonId>(() => detectCurrentSeason());
   const [coasterProgress, setCoasterProgress] = useState(0);
   const [activeRide, setActiveRide] = useState<ExperienceRideId | null>(getInitialRideFromUrl);
@@ -135,11 +136,18 @@ export default function App() {
           <HighlightsStrip onTryRide={setActiveRide} />
           <RidesSection onTryRide={setActiveRide} />
           <WhatsOnSection />
-          <EventsSection onSelectBookingTab={setBookingTab} />
+          <EventsSection
+            onSelectBookingTab={setBookingTab}
+            onSelectEventPackage={(guestRange) => {
+              setSelectedEventGuestRange(guestRange);
+              setBookingTab('events');
+            }}
+          />
           <BookingSection
             season={season}
             activeTab={bookingTab}
             onTabChange={setBookingTab}
+            selectedEventGuestRange={selectedEventGuestRange}
           />
           <LocationFaqSection />
         </main>
