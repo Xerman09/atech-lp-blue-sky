@@ -123,13 +123,15 @@ export function RidesSection({ onTryRide }: RidesSectionProps) {
               </div>
             </div>
 
-            <div className="p-6 flex flex-col justify-between gap-4 flex-1">
+            <div className="p-6 flex flex-col gap-4 flex-1">
               <div className="flex flex-col gap-2">
                 <h3 className="font-title text-title-lg text-light-primary">{ride.name}</h3>
-                <p className="text-body-md text-light-on-surface-variant">{ride.description}</p>
+                <p className="text-body-md text-light-on-surface-variant line-clamp-3">
+                  {ride.description}
+                </p>
               </div>
 
-              <div className="pt-4 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
+              <div className="mt-auto pt-4 border-t border-light-outline-variant/60 flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-label-sm text-light-primary">
                   <Icon name="verified" size={16} className="text-accent-gold" />
                   {ride.specs.highlight}
