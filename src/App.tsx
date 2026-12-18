@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BookingSection } from './components/BookingSection';
 import { CoasterScenicWindow } from './components/CoasterScenicWindow';
 import { EventsSection } from './components/EventsSection';
@@ -10,11 +10,15 @@ import { HighlightsStrip } from './components/HighlightsStrip';
 import { Icon } from './components/Icon';
 import { LocationFaqSection } from './components/LocationFaqSection';
 import { ParkChatbot } from './components/ParkChatbot';
-import { ExperienceRideId, RideExperienceModal } from './components/RideExperienceModal';
+import type { ExperienceRideId } from './components/RideExperienceModal';
 import { RidesSection } from './components/RidesSection';
 import { SeasonalEffects } from './components/SeasonalEffects';
 import { BookingTab } from './data/parkData';
 import { detectCurrentSeason, SeasonId } from './utils/season';
+
+const RideExperienceModal = lazy(() =>
+  import('./components/RideExperienceModal').then((m) => ({ default: m.RideExperienceModal }))
+);
 
 const ANIMATIONS_STORAGE_KEY = 'blue-sky-animations';
 
@@ -150,14 +154,24 @@ export default function App() {
         onSelectBookingTab={setBookingTab}
       />
 
-      {/* Interactive 3D Virtual Ride Simulator Modal (still accessible on demand) */}
-      <RideExperienceModal
-        rideId={activeRide}
-        season={season}
-        onSelectRide={setActiveRide}
-        onClose={() => setActiveRide(null)}
-        onBookPasses={handleBookFromSimulator}
-      />
+      {/* Interactive 3D Virtual Ride Simulator Modal (lazy-loaded on demand for fast mobile 4G load) */}
+      {activeRide !== null && (
+        <Suspense
+          fallback={
+            <div className="fixed inset-0 z-[60] flex items-center justify-center bg-[#020a16]/95 text-white font-mono text-body-sm">
+              Loading 3D Ride Simulator...
+            </div>
+          }
+        >
+          <RideExperienceModal
+            rideId={activeRide}
+            season={season}
+            onSelectRide={setActiveRide}
+            onClose={() => setActiveRide(null)}
+            onBookPasses={handleBookFromSimulator}
+          />
+        </Suspense>
+      )}
     </div>
   );
 }

@@ -29,6 +29,8 @@ export function EventsSection({ onSelectBookingTab }: EventsSectionProps) {
             <img
               src={EVENTS_IMAGE}
               alt="Blue Sky Events Center grand pavilion set up for a celebration"
+              loading="lazy"
+              decoding="async"
               className="w-full aspect-[16/10] sm:aspect-auto sm:h-[420px] object-cover hover:scale-[1.02] transition-transform duration-700"
             />
           </div>
