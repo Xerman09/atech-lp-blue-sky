@@ -22,6 +22,28 @@ const RideExperienceModal = lazy(() =>
 
 const ANIMATIONS_STORAGE_KEY = 'blue-sky-animations';
 
+const VALID_RIDE_IDS: ExperienceRideId[] = [
+  'coaster',
+  'snow-world',
+  'pirate-ship',
+  'drop-tower',
+  'ferris-wheel',
+  'space-bumpers',
+  'grand-carousel',
+  'byb-express',
+  'loop-express',
+  'spin-racer',
+];
+
+function getInitialRideFromUrl(): ExperienceRideId | null {
+  if (typeof window === 'undefined') return null;
+  const param = new URLSearchParams(window.location.search).get('ride');
+  if (param && VALID_RIDE_IDS.includes(param as ExperienceRideId)) {
+    return param as ExperienceRideId;
+  }
+  return null;
+}
+
 function getInitialAnimationsPref(): boolean {
   try {
     const saved = window.localStorage.getItem(ANIMATIONS_STORAGE_KEY);
@@ -40,9 +62,21 @@ export default function App() {
   const [bookingTab, setBookingTab] = useState<BookingTab>('park');
   const [season, setSeason] = useState<SeasonId>(() => detectCurrentSeason());
   const [coasterProgress, setCoasterProgress] = useState(0);
-  const [activeRide, setActiveRide] = useState<ExperienceRideId | null>(null);
+  const [activeRide, setActiveRide] = useState<ExperienceRideId | null>(getInitialRideFromUrl);
   const [animationsEnabled, setAnimationsEnabled] = useState<boolean>(getInitialAnimationsPref);
   const [showMobileDock, setShowMobileDock] = useState(false);
+
+  // Keep ?ride=<id> URL query param synced for shareable 3D deep links
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const url = new URL(window.location.href);
+    if (activeRide) {
+      url.searchParams.set('ride', activeRide);
+    } else {
+      url.searchParams.delete('ride');
+    }
+    window.history.replaceState({}, '', url.toString());
+  }, [activeRide]);
 
   useEffect(() => {
     const onScroll = () => setShowMobileDock(window.scrollY > 380);

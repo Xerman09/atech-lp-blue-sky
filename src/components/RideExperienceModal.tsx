@@ -326,6 +326,7 @@ export function RideExperienceModal({
   const [rideSheetOpen, setRideSheetOpen] = useState(false);
   const [showLookHint, setShowLookHint] = useState(true);
   const [isCameraOffCenter, setIsCameraOffCenter] = useState(false);
+  const [shareCopied, setShareCopied] = useState(false);
   const [hud, setHud] = useState({
     label1: 'Altitude',
     val1: '18m',
@@ -2833,6 +2834,37 @@ export function RideExperienceModal({
                 >
                   <Icon name="confirmation_number" size={15} />
                   <span>Book Pass</span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const shareUrl = `${window.location.origin}${window.location.pathname}?ride=${rideId}`;
+                    const shareData = {
+                      title: `${activeMeta.name} — Blue Sky Theme Park 3D`,
+                      text: `Try ${activeMeta.name} in 3D at Blue Sky Theme Park & Events Center (BYB Metro, Bayambang)!`,
+                      url: shareUrl,
+                    };
+                    if (navigator.share) {
+                      try {
+                        await navigator.share(shareData);
+                        return;
+                      } catch {
+                        // Fall through to clipboard copy if user cancels
+                      }
+                    }
+                    try {
+                      await navigator.clipboard.writeText(shareUrl);
+                      setShareCopied(true);
+                      window.setTimeout(() => setShareCopied(false), 2200);
+                    } catch {
+                      // Ignore clipboard permission errors
+                    }
+                  }}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 sm:px-4 sm:py-2.5 rounded-full bg-white/10 border border-white/20 text-white font-label text-label-sm hover:bg-white/20 transition-colors"
+                >
+                  <Icon name="share" size={15} />
+                  <span>{shareCopied ? 'Link Copied!' : 'Share'}</span>
                 </button>
 
                 <button
